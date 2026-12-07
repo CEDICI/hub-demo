@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TYFP Management Hub · Demo V0.5</title>
+<style>
+:root{
+  --bg:#0B0B0B; --panel:#141414; --panel2:#1B1B1B; --line:#262626;
+  --txt:#F5F5F5; --mut:#9A9A9A; --gold:#BE9132; --gold-dim:rgba(190,145,50,.16);
+  --green:#3FA46A; --red:#C45050; --amber:#C99B3F; --blue:#5B8DC9;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,"Segoe UI",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font-family:var(--sans);cursor:pointer}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#2c2c2c;border-radius:5px}
+/* ---------- Layout ---------- */
+.app{display:flex;min-height:100vh}
+.sidebar{width:236px;flex:0 0 236px;background:#0E0E0E;border-right:1px solid var(--line);padding:22px 0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{padding:0 22px 20px;border-bottom:1px solid var(--line)}
+.brand .logo{font-weight:800;font-size:20px;letter-spacing:.16em;text-transform:uppercase}
+.brand .logo span{color:var(--gold)}
+.brand .sub{font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--mut);margin-top:5px}
+.nav{padding:14px 12px;flex:1;overflow-y:auto}
+.nav .sec{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--mut);padding:14px 12px 6px}
+.nav a{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;color:#C9C9C9;font-size:13.5px;margin-bottom:2px;border-left:2px solid transparent}
+.nav a:hover{background:var(--panel2);color:var(--txt)}
+.nav a.active{background:var(--gold-dim);color:var(--txt);border-left-color:var(--gold)}
+.nav a .ic{width:17px;text-align:center;opacity:.85;font-size:13px}
+.userbox{padding:14px 22px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+.userbox b{color:var(--txt);display:block;font-size:13px}
+.main{flex:1;min-width:0;padding:26px 32px 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.topbar h1{font-size:21px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.topbar h1 em{font-style:normal;color:var(--gold)}
+.crumb{font-size:11.5px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.testbanner{background:var(--gold-dim);border:1px solid rgba(190,145,50,.4);color:#E3C98F;font-size:12px;letter-spacing:.05em;padding:8px 14px;border-radius:8px;margin-bottom:22px;display:flex;gap:9px;align-items:center}
+/* ---------- Components ---------- */
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mut);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.card h3 .more{color:var(--gold);cursor:pointer;font-size:11px;letter-spacing:.05em;text-transform:none}
+.kpi .num{font-size:30px;font-weight:800;letter-spacing:.02em}
+.kpi .lbl{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.12em;margin-top:3px}
+.kpi .delta{font-size:11.5px;margin-top:7px;color:var(--mut)}
+.kpi .delta b{color:var(--gold);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-weight:600}
+td{padding:11px 10px;border-bottom:1px solid #1e1e1e;vertical-align:middle}
+tr.clickable{cursor:pointer} tr.clickable:hover td{background:var(--panel2)}
+.badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:3px 9px;border-radius:20px;border:1px solid var(--line);color:var(--mut)}
+.badge.gold{color:#E3C98F;border-color:rgba(190,145,50,.5);background:var(--gold-dim)}
+.badge.green{color:#7FD0A3;border-color:rgba(63,164,106,.45);background:rgba(63,164,106,.12)}
+.badge.red{color:#E89A9A;border-color:rgba(196,80,80,.45);background:rgba(196,80,80,.12)}
+.badge.amber{color:#E3C98F;border-color:rgba(201,155,63,.45);background:rgba(201,155,63,.12)}
+.badge.blue{color:#9CC0E8;border-color:rgba(91,141,201,.45);background:rgba(91,141,201,.12)}
+.prio{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;font-weight:800;font-size:12px}
+.prio.A{background:var(--gold);color:#0B0B0B}.prio.B{background:transparent;border:1px solid var(--gold);color:var(--gold)}.prio.C{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.btn{background:var(--gold);color:#0B0B0B;border:none;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:9px 16px;border-radius:8px}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn.sm{padding:6px 11px;font-size:11px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--gold);letter-spacing:.05em;flex:0 0 auto}
+.avatar.lg{width:64px;height:64px;font-size:21px}
+.row{display:flex;align-items:center;gap:12px}
+.mut{color:var(--mut)} .small{font-size:12px} .gold{color:var(--gold)}
+.mt8{margin-top:8px}.mt16{margin-top:16px}.mt24{margin-top:24px}.mb16{margin-bottom:16px}
+.listrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #1e1e1e}
+.listrow:last-child{border-bottom:none}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:20px;flex-wrap:wrap}
+.tabs button{background:none;border:none;color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;padding:10px 14px;border-bottom:2px solid transparent}
+.tabs button.active{color:var(--txt);border-bottom-color:var(--gold)}
+.pill{font-size:11px;color:var(--mut);border:1px solid var(--line);padding:2px 8px;border-radius:20px}
+/* Kanban */
+.kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:start}
+.kcol{background:#101010;border:1px solid var(--line);border-radius:10px;padding:10px}
+.kcol h4{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);padding:4px 6px 10px;display:flex;justify-content:space-between}
+.kcard{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:11px;margin-bottom:9px;cursor:pointer}
+.kcard:hover{border-color:rgba(190,145,50,.45)}
+.kcard .nm{font-weight:700;font-size:13px}
+.kcard .meta{font-size:11.5px;color:var(--mut);margin-top:3px}
+/* Weekly */
+.trak{display:flex;gap:14px;padding:14px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px;background:var(--panel)}
+.trak .no{font-size:18px;font-weight:800;color:var(--gold);min-width:26px}
+.trak .body{flex:1}
+.trak .t{font-weight:700;font-size:14px}
+.trak .meta{font-size:12px;color:var(--mut);margin-top:3px}
+/* forms */
+label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:12px 0 5px}
+input,select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 11px;font-size:13px;font-family:var(--sans)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.slider{display:flex;align-items:center;gap:10px}
+.slider input{width:auto;flex:1}
+.star{color:var(--gold);font-size:12px;letter-spacing:2px}
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;z-index:50;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:14px;max-width:640px;width:100%;padding:26px}
+.modal h2{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.modal .x{float:right;background:none;border:none;color:var(--mut);font-size:18px}
+.menu-btn{display:none;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;letter-spacing:.08em;margin-bottom:12px}
+.scrim{display:none}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#161616;border:1px solid var(--gold);color:var(--txt);padding:11px 20px;border-radius:10px;font-size:13px;display:none;z-index:99}
+.footer-note{margin-top:36px;font-size:11.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(2,1fr)}.kanban{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:820px){.g4,.g3,.g2,.kanban{grid-template-columns:1fr}.main{padding:18px}.sidebar{display:none;position:fixed;z-index:60;top:0;left:0;bottom:0;height:100vh;box-shadow:0 0 40px rgba(0,0,0,.6)}.sidebar.open{display:flex}.menu-btn{display:inline-block}.scrim.open{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55}.topbar h1{font-size:18px}}
+/* ===== FUTURISTIC LAYER ===== */
+:root{--bg:#050506;--panel:rgba(18,18,20,.72);--panel2:rgba(30,30,34,.8);--line:rgba(190,145,50,.18);--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(190,145,50,.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(91,141,201,.06),transparent 60%),#050506;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 20%,#000 20%,transparent 75%)}
+.app,.main{position:relative;z-index:1}
+.sidebar{background:rgba(8,8,9,.82);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-right:1px solid var(--line)}
+.brand .logo{font-size:24px;letter-spacing:.3em}
+.brand .sub{font-family:var(--mono);letter-spacing:.34em;color:var(--gold)}
+.brand .sub::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:8px;animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(190,145,50,.5)}50%{opacity:.5;box-shadow:0 0 0 6px rgba(190,145,50,0)}}
+.nav .sec{font-family:var(--mono);color:#6d6d6d}
+.nav a{border-radius:2px;border-left:1px solid transparent;transition:all .2s;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em;text-transform:uppercase}
+.nav a:hover{background:linear-gradient(90deg,rgba(190,145,50,.12),transparent);transform:translateX(3px)}
+.nav a.active{background:linear-gradient(90deg,rgba(190,145,50,.26),transparent);border-left:2px solid var(--gold);box-shadow:inset 18px 0 24px -18px rgba(190,145,50,.5)}
+.userbox{font-family:var(--mono);font-size:11px}
+.topbar h1{font-weight:300;font-size:30px;letter-spacing:.22em}
+.topbar h1::after{content:"";display:block;width:64px;height:2px;background:linear-gradient(90deg,var(--gold),transparent);margin-top:10px}
+.crumb{font-family:var(--mono);color:var(--gold);letter-spacing:.2em}
+.crumb::before{content:"// "}
+.testbanner{background:transparent;border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:2px;font-family:var(--mono);font-size:11px;color:#a89873}
+.card{position:relative;background:linear-gradient(160deg,rgba(26,26,30,.78),rgba(10,10,12,.7));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.07);border-radius:4px;transition:border-color .25s,transform .25s,box-shadow .25s}
+.card::before,.card::after{content:"";position:absolute;width:12px;height:12px;pointer-events:none;border:1px solid var(--gold);opacity:.8}
+.card::before{top:-1px;left:-1px;border-right:0;border-bottom:0}
+.card::after{bottom:-1px;right:-1px;border-left:0;border-top:0}
+.card:hover{border-color:rgba(190,145,50,.45);box-shadow:0 10px 40px -18px rgba(190,145,50,.35)}
+.card h3{font-family:var(--mono);letter-spacing:.24em;color:#8a8a8a}
+.kpi .num{font-family:var(--mono);font-weight:200;font-size:40px;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#cdb27a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kpi .lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em}
+th{font-family:var(--mono);color:var(--gold);border-bottom:1px solid var(--line)}
+td{border-bottom:1px solid rgba(255,255,255,.05)}
+tr.clickable:hover td{background:linear-gradient(90deg,rgba(190,145,50,.10),transparent)}
+.badge{border-radius:2px;font-family:var(--mono);font-size:10px}
+.prio{border-radius:2px;font-family:var(--mono)}
+.btn{border-radius:2px;background:linear-gradient(135deg,#d4a944,#BE9132);font-family:var(--mono);clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);transition:filter .2s,transform .2s}
+.btn:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.btn.ghost{background:transparent;border:1px solid var(--line);clip-path:none}
+.avatar{border-radius:4px;background:linear-gradient(135deg,#1c1c20,#0c0c0e);border:1px solid rgba(190,145,50,.4)}
+.modal{border-radius:4px;background:rgba(14,14,16,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(190,145,50,.35)}
+.toast{border-radius:2px;font-family:var(--mono)}
+.footer-note{font-family:var(--mono);font-size:10.5px}
+input,select,textarea{background:rgba(0,0,0,.45)!important;border:1px solid var(--line)!important;border-radius:2px!important;color:var(--txt)!important}
+.view-in,#view>*{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+#view>*:nth-child(2){animation-delay:.07s}#view>*:nth-child(3){animation-delay:.14s}#view>*:nth-child(4){animation-delay:.21s}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.menu-btn{border-radius:2px;font-family:var(--mono);border-color:var(--gold);color:var(--gold)}
+@media(max-width:820px){.topbar h1{font-size:22px;letter-spacing:.14em}.kpi .num{font-size:34px}.card::before,.card::after{width:9px;height:9px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:820px){.sidebar{background:#08080a;-webkit-backdrop-filter:none;backdrop-filter:none;width:270px}}
+
+/* ===== V0.5 ===== */
+.brand .logo{letter-spacing:.18em;font-weight:700;font-size:22px}.brand .logo span{color:inherit}
+.brand .sub::after{content:"Logo: Platzhalter";display:block;margin-top:4px;font-size:9px;letter-spacing:.16em;color:#6d6d6d;text-transform:none}
+.kpi .num{background:none;-webkit-background-clip:initial;background-clip:initial;color:#fff;font-weight:300}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mono{font-family:var(--mono)}
+.hbar{flex:1;height:6px;background:rgba(255,255,255,.08);position:relative}.hbar i{display:block;height:100%;background:var(--gold)}
+.wkhead{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}.wkdate{font-size:16px;font-weight:700;margin-bottom:3px}.wkact{display:flex;gap:8px;flex-wrap:wrap}
+.wkprog{display:flex;align-items:center;gap:12px;margin-top:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:14px 0;padding-bottom:2px}.chips a{flex:0 0 auto;min-width:44px;text-align:center;padding:9px 12px;border:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--gold);cursor:pointer}
+.blk{margin-bottom:14px;scroll-margin-top:12px}
+.blkh{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid var(--line);border-left:2px solid var(--gold);background:rgba(190,145,50,.07);cursor:pointer;min-height:48px}
+.blkh .tm{font-family:var(--mono);color:var(--gold);font-size:12px;white-space:nowrap}.blkh .bt{flex:1;font-weight:700;font-size:14px}.blkh .bl{font-family:var(--mono);font-size:11px;color:var(--mut);border:1px solid var(--line);padding:2px 7px}.blkh .bc{font-family:var(--mono);width:18px;text-align:center;color:var(--gold)}
+.blkb{border:1px solid var(--line);border-top:0;padding:14px;background:rgba(14,14,16,.6)}
+.bud{display:flex;align-items:center;gap:12px;margin-bottom:12px}.bud .hbar{max-width:220px}
+.sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:6px 0 8px}
+.pend{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.tr2{display:flex;gap:14px;align-items:flex-start;padding:14px;border:1px solid rgba(255,255,255,.07);background:var(--panel);margin-bottom:10px}
+.tr2b{flex:1;min-width:0}.tr2 .t{font-weight:700;font-size:14px}.tr2 .meta{font-size:12px;color:var(--mut);margin-top:3px}.tr2a{flex:0 0 auto}
+.dec{margin-top:10px;border-left:2px solid var(--gold);padding-left:10px;font-size:12.5px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.filters input,.filters select{width:100%;padding:10px}
+.alm{display:flex;gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);flex-wrap:wrap}.alm .an{flex:0 0 190px;font-weight:700}.ac{display:flex;gap:8px;flex-wrap:wrap}
+.achip{display:flex;flex-direction:column;gap:2px;padding:6px 10px;border:1px solid var(--line);font-size:11px;color:var(--mut);min-width:84px}.achip b{font-family:var(--mono);color:var(--txt);font-size:11px}.achip.p{border-color:rgba(196,80,80,.5);color:#E89A9A;background:rgba(196,80,80,.1)}
+.hb{display:flex;align-items:center;gap:10px;margin:9px 0;font-size:12.5px}.hb span{flex:0 0 120px;color:#cfcfcf}.hb div{flex:1;height:8px;background:rgba(255,255,255,.07)}.hb i{display:block;height:100%;background:var(--gold)}.hb b{flex:0 0 28px;text-align:right;font-family:var(--mono);font-weight:400}
+.rolesel{padding:9px 10px;font-size:12px;max-width:240px}
+@media(max-width:820px){
+ .main{padding:14px}
+ .topbar{align-items:flex-start;flex-wrap:wrap;gap:10px}.rolesel{max-width:100%;width:100%}
+ .blkh{flex-wrap:wrap;gap:6px 10px}.blkh .bt{flex:1 1 60%}
+ .blkb{padding:10px}
+ .tr2{flex-direction:column;gap:10px;padding:12px}.tr2a{width:100%}.tr2a .btn{width:100%;padding:12px;font-size:12px}
+ .pend{flex-wrap:wrap}.pend .btn{width:100%;padding:11px}
+ .wkact{width:100%}.wkact .btn{flex:1;padding:11px}
+ .alm .an{flex:1 1 100%}
+ .hb span{flex-basis:92px}
+ .btn.sm{min-height:40px}
+}
+
+.testbanner{display:block!important;line-height:1.5}
+.blkh .bc{margin-left:auto}
+.grid>*{min-width:0}svg{max-width:100%;height:auto}
+@media(max-width:820px){.blkh .bt{flex:1 1 55%}.blkh .tm{flex:0 0 100%}.blkh .bl{order:3}.blkh .bc{order:4}}
+
+/* ===== BRAND LAYER (TYFP Brand Guidelines Dez 2026): Schwarz, Weiss, Gold nur als Linie/Hinweis, keine Glow-Effekte ===== */
+:root{--mono:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif}
+body{background:#070707}
+.brand .logo{padding:0;line-height:0;letter-spacing:0}.brand .logo img{display:block}
+.brand .sub{color:#9a9a9a;font-weight:500;margin-top:12px}.brand .sub::before,.brand .sub::after{content:none!important;display:none}
+.nav a,.crumb,.card h3,th,.badge,.btn,.userbox,.sub,.toast,.menu-btn,.chips a,.blkh .tm,.hb b,.achip b,.blkh .bl{font-family:var(--sans)!important}
+.crumb{color:#9a9a9a}.crumb::before{content:none}
+.topbar h1{font-weight:500}.topbar h1 em{color:inherit}
+.nav a:hover{transform:none}.nav a.active{background:rgba(255,255,255,.06);box-shadow:none;border-left:2px solid var(--gold)}
+.card:hover{box-shadow:none;border-color:rgba(190,145,50,.4)}
+.kpi .num{font-family:var(--sans);font-weight:500;color:#fff}
+.btn{background:#fff;color:#000;clip-path:none;border-radius:2px;font-weight:700}.btn:hover{filter:none;background:#e6e6e6;transform:none}.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.28)}
+th{color:#bdbdbd}.avatar{color:#fff;border-color:rgba(255,255,255,.2)}
+.blkh .tm,.chips a{color:#e6e6e6}.hbar i,.hb i{background:#d6d6d6}.hbar{background:rgba(255,255,255,.1)}
+.main::after{content:"#tapyourfullpotential";display:block;text-align:right;font-size:11px;color:#8a8a8a;margin-top:18px}
+body::before{opacity:.6}
+</style>
+<style>.hb b{white-space:nowrap}.hb>span{white-space:nowrap}</style>
+<style id="glass">
+body{background:radial-gradient(900px 520px at 88% -8%,rgba(255,255,255,.07),transparent 62%),radial-gradient(800px 520px at -8% 105%,rgba(255,255,255,.05),transparent 62%),#060607!important;background-attachment:fixed}
+.sidebar{background:rgba(255,255,255,.035)!important;-webkit-backdrop-filter:blur(22px) saturate(120%);backdrop-filter:blur(22px) saturate(120%);border-right:1px solid rgba(255,255,255,.09)!important}
+.card,.modal,.kcard,.drawer{background:rgba(255,255,255,.045)!important;-webkit-backdrop-filter:blur(18px) saturate(120%);backdrop-filter:blur(18px) saturate(120%);border:1px solid rgba(255,255,255,.10)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 28px rgba(0,0,0,.35)!important;border-radius:16px!important}
+.kcard{border-radius:12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;background:rgba(255,255,255,.05)!important}
+.modal{background:rgba(24,24,26,.72)!important}
+select,input,textarea{background:rgba(255,255,255,.05)!important;border:1px solid rgba(255,255,255,.12)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+</style>
+<style id="v10css">
+/* ===== V1.0 Glass v2 ===== */
+:root{--g-bg:rgba(255,255,255,.065);--g-bg2:rgba(255,255,255,.035);--g-line:rgba(255,255,255,.16);--mut:#b4b4b8}
+html{background:#050506}
+body{background:transparent!important;color:#fff}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:1!important;background:
+ radial-gradient(60vmax 45vmax at 85% -5%,rgba(190,145,50,.20),transparent 62%),
+ radial-gradient(55vmax 50vmax at -10% 55%,rgba(120,130,160,.16),transparent 64%),
+ radial-gradient(50vmax 40vmax at 70% 110%,rgba(190,145,50,.12),transparent 62%),#050506;-webkit-mask-image:none!important;mask-image:none!important}
+body::after{content:"";position:fixed;z-index:-1;width:46vmax;height:46vmax;left:-12vmax;top:-14vmax;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.07),transparent 65%)}
+.sidebar{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025))!important;-webkit-backdrop-filter:blur(24px) saturate(140%);backdrop-filter:blur(24px) saturate(140%);border-right:1px solid var(--g-line)!important;box-shadow:8px 0 40px rgba(0,0,0,.35)}
+.card,.modal,.drawer{position:relative;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035) 55%,rgba(255,255,255,.055))!important;-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);border:1px solid var(--g-line)!important;border-radius:18px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04),0 14px 36px -14px rgba(0,0,0,.65)!important;transition:transform .25s,border-color .25s}
+.card::before{content:"";position:absolute;left:18px;right:18px;top:0;height:1px;width:auto;border:0!important;opacity:1!important;background:linear-gradient(90deg,transparent,rgba(190,145,50,.75),transparent)}
+.card::after{display:none!important}
+.card:hover{border-color:rgba(190,145,50,.45)!important}
+.modal{background:linear-gradient(145deg,rgba(40,40,44,.82),rgba(18,18,20,.82))!important}
+.overlay{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);background:rgba(0,0,0,.55)!important}
+.kcol{background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.10)!important;border-radius:16px!important}
+.kcard{background:linear-gradient(145deg,rgba(255,255,255,.11),rgba(255,255,255,.05))!important;border:1px solid rgba(255,255,255,.15)!important;border-radius:12px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 16px -8px rgba(0,0,0,.6)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.trak,.tr2,.blkb{background:rgba(255,255,255,.045)!important;border-color:rgba(255,255,255,.12)!important;border-radius:14px}
+.blkh{background:linear-gradient(90deg,rgba(190,145,50,.14),rgba(255,255,255,.04))!important;border-radius:12px;border:1px solid rgba(255,255,255,.14);border-left:2px solid var(--gold)}
+.blkb{border-top:0;border-radius:0 0 12px 12px}
+.testbanner{background:rgba(255,255,255,.05)!important;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid var(--g-line)!important;border-left:2px solid var(--gold)!important;border-radius:12px!important;color:#e8dcc0!important}
+.btn{border-radius:10px!important;box-shadow:0 6px 18px -8px rgba(0,0,0,.7)}
+.btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.22)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.btn.ghost:hover{border-color:var(--gold)!important;color:#fff}
+.badge,.pill{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.2)}
+.badge.gold{background:rgba(190,145,50,.2)!important;color:#f0dcaa!important}
+.badge.green{color:#8fe0b2!important}.badge.red{color:#f2a8a8!important}.badge.amber{color:#efd9a0!important}
+td{border-bottom:1px solid rgba(255,255,255,.08)}
+th{color:#cfcfd4!important;border-bottom:1px solid rgba(255,255,255,.16)}
+input,select,textarea{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.18)!important;border-radius:10px!important;color:#fff!important}
+input::placeholder,textarea::placeholder{color:#9c9ca2}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(190,145,50,.18)}
+select option{background:#1a1a1d;color:#fff}
+.avatar{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;border-radius:14px!important}
+.nav a{border-radius:10px!important}.nav a.active{background:linear-gradient(90deg,rgba(190,145,50,.22),rgba(255,255,255,.05))!important}
+.tabs button.active{color:#fff}
+.hbar,.hb div{background:rgba(255,255,255,.12)!important;border-radius:6px}.hbar i,.hb i{border-radius:6px;background:linear-gradient(90deg,#BE9132,#e6cf93)!important}
+.toast{background:rgba(30,30,34,.85)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-radius:12px!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.card,.modal,.sidebar,.kcard{background:rgba(32,32,36,.96)!important}}
+/* V1.0 Bauteile */
+.v10bar{display:flex;gap:10px;align-items:center;margin:0 0 18px;padding:10px 12px;border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.04));border:1px solid var(--g-line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.v10bar .rl{flex:0 0 auto;display:flex;align-items:center;gap:8px}.v10bar .rl span{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.v10bar select{width:auto;padding:8px 10px;font-size:12.5px}
+.v10bar .sr{flex:1;min-width:0}.v10bar input{padding:9px 12px;font-size:13px}
+.bellbtn{position:relative;flex:0 0 auto;width:44px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:#fff;font-size:16px}
+.bellbtn b{position:absolute;top:-6px;right:-6px;min-width:19px;height:19px;border-radius:10px;background:var(--gold);color:#000;font-size:11px;line-height:19px;text-align:center;padding:0 5px}
+.bellbtn b.zero{display:none}
+.nrow{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.09);cursor:pointer}
+.nrow.read{opacity:.55}.nrow .dot{margin-top:6px;flex:0 0 auto}
+.lock{display:flex;gap:14px;align-items:center}.lock .li{font-size:26px}
+.minor{display:inline-flex;gap:6px;align-items:center;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:20px;border:1px solid rgba(190,145,50,.5);background:rgba(190,145,50,.14);color:#f0dcaa;white-space:nowrap}
+.tl{position:relative;padding-left:22px}.tl::before{content:"";position:absolute;left:6px;top:4px;bottom:4px;width:1px;background:linear-gradient(180deg,var(--gold),rgba(255,255,255,.15))}
+.tli{position:relative;padding:0 0 16px}.tli::before{content:"";position:absolute;left:-20px;top:5px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--gold)}
+.tli.fut::before{background:transparent}.tli .d{font-size:11.5px;color:var(--mut)}.tli .t{margin-top:2px}
+.tli.now::before{background:var(--gold)}
+.chipf{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.chipf button{padding:7px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:12px}
+.chipf button.on{background:rgba(190,145,50,.28);border-color:var(--gold)}
+.sres{display:flex;gap:12px;padding:11px 4px;border-bottom:1px solid rgba(255,255,255,.09);cursor:pointer;align-items:flex-start}.sres:hover{background:rgba(255,255,255,.04)}
+.tap{display:flex;gap:6px}.tap button{flex:1;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-size:15px;font-weight:700}.tap button.on{background:var(--gold);color:#000;border-color:var(--gold)}
+.chp{display:flex;gap:8px;flex-wrap:wrap}.chp button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;font-weight:700}.chp button.on{background:var(--gold);color:#000;border-color:var(--gold)}
+.bigsave{width:100%;min-height:52px;font-size:14px}
+.cell{display:inline-block;min-width:74px;text-align:center}
+.printpage h2{font-size:20px;letter-spacing:.04em;margin-bottom:4px}.printpage .sec{margin-top:18px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.pp-foot{margin-top:22px;font-size:11px;color:var(--mut);border-top:1px solid rgba(255,255,255,.15);padding-top:10px}
+@media(max-width:820px){
+ .card>.row{flex-wrap:wrap}.card>.row>div:last-child{text-align:left!important}
+ .v10bar{flex-wrap:wrap}.v10bar .rl{flex:1 1 60%}.v10bar .rl select{flex:1}.v10bar .sr{flex:1 1 100%;order:3}
+ body::after{display:none}
+ .card,.modal{-webkit-backdrop-filter:blur(8px) saturate(130%);backdrop-filter:blur(8px) saturate(130%);border-radius:16px!important}
+ .kcard,.btn.ghost,.v10bar,.testbanner{-webkit-backdrop-filter:none;backdrop-filter:none}
+ .kcard{background:rgba(255,255,255,.09)!important}
+ table.stack,table.stack tbody{display:block}table.stack tr:first-child{display:none}
+ table.stack tr{display:block;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.12)}
+ table.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 0}
+ table.stack td::before{content:attr(data-l);flex:0 0 78px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding-top:2px}
+ table.stack td>*{text-align:right}
+}
+@media print{
+ @page{margin:14mm}
+ html,body{background:#fff!important;color:#000!important}body::before,body::after{display:none!important}
+ .sidebar,.v10bar,.topbar,.testbanner,.footer-note,.menu-btn,.noprint,.toast,.overlay,.main::after{display:none!important}
+ .main{padding:0!important}.app{display:block}
+ .printpage,.printpage *{background:none!important;color:#000!important;border-color:#bbb!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ .printpage{border:0!important;padding:0!important}.printpage::before{display:none!important}
+ .printpage .mut,.pp-foot,.printpage .sec{color:#555!important}
+ .printpage th{border-bottom:1px solid #000!important}.printpage td{border-bottom:1px solid #ddd!important}
+ *{animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJFYmVuZV8xIiBkYXRhLW5hbWU9IkViZW5lIDEiIHZpZXdCb3g9IjAgMCAyMjQuMTUgMjI0LjE1Ij48ZGVmcz48c3R5bGU+ICAgICAgLmNscy0xIHsgICAgICAgIGZpbGw6ICMxMjEyMGQ7ICAgICAgfSAgICAgIC5jbHMtMiB7ICAgICAgICBmaWxsOiAjZmZmOyAgICAgIH0gICAgPC9zdHlsZT48L2RlZnM+PHJlY3QgY2xhc3M9ImNscy0xIiB3aWR0aD0iMjI0LjE1IiBoZWlnaHQ9IjIyNC4xNSI+PC9yZWN0PjxnPjxnPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTczLjc0LDEwMC42OHYtNTYuMmgtMTkuMjd2LTEwLjI1aDQ5LjU1djEwLjI1aC0xOS4zN3Y1Ni4yaC0xMC45MloiPjwvcGF0aD48cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik0xNTcuNzMsMzQuMjNoMTEuOTZsLTMyLjk0LDY2LjQ1aC0xMS45NmwxMy4yLTI2LjY4LTI0Ljg3LTM5Ljc4aDEyLjYzbDE3Ljg1LDI4LjU3LDE0LjE1LTI4LjU3WiI+PC9wYXRoPjwvZz48Zz48cGF0aCBjbGFzcz0iY2xzLTIiIGQ9Ik02NC4yLDE4My4zN3YtNjYuNDVoMzguMzV2OS43OGgtMjcuNDR2MjEuMDdoMjcuNDR2OS43OGgtMjcuNDR2MjUuODJoLTEwLjkyWiI+PC9wYXRoPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTE0My43NywxMTYuOTFjMTMuMjksMCwyMi43OCw5LjY4LDIyLjc4LDIzLjI2cy05LjQ5LDIzLjI2LTIyLjc4LDIzLjI2aC0xMy41OHYxOS45NGgtMTAuOTJ2LTY2LjQ1aDI0LjQ5Wk0xNDMuMTEsMTUzLjY1YzcuMjEsMCwxMi41My01LjcsMTIuNTMtMTMuNDhzLTUuMzItMTMuNDgtMTIuNTMtMTMuNDhoLTEyLjkxdjI2Ljk2aDEyLjkxWiI+PC9wYXRoPjwvZz48L2c+PC9zdmc+" alt="TYFP" width="64" height="64"></div>
+      <div class="sub">Management Hub</div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="sec">Führung</div>
+      <a data-view="dashboard" class="active"><span class="ic">◼</span>Dashboard</a>
+      <a data-view="weekly"><span class="ic">◷</span>Weekly Meeting</a>
+      <a data-view="tasks"><span class="ic">✓</span>Aufgaben <span class="pill" id="navTaskCount" style="margin-left:auto"></span></a>
+      <div class="sec">Sport</div>
+      <a data-view="portfolio"><span class="ic">◉</span>Spielerportfolio</a>
+      <a data-view="scouting"><span class="ic">◎</span>Scouting</a>
+      <a data-view="pipeline"><span class="ic">⇥</span>Pipeline</a>
+      <a data-view="development"><span class="ic">↗</span>Development</a>
+      <div class="sec">Geschäft</div>
+      <a data-view="transfers"><span class="ic">⇄</span>Transfer &amp; Verträge</a>
+    </nav>
+    <div class="userbox"><b>Eric Arekhandia</b>Projektleitung · Rolle: Admin</div>
+  </aside>
+  <main class="main">
+    <div class="testbanner">ⓘ &nbsp;<b>Demo V0.4 · ausschliesslich fiktive Testdaten.</b>&nbsp; Keine echten Personendaten. Nicht produktiv implementierte Funktionen sind als «Demo» gekennzeichnet.</div>
+    <div class="topbar"><div><button class="menu-btn" id="menuBtn" onclick="toggleMenu()">☰ MENÜ</button><div class="crumb" id="crumb">TYFP Management Hub</div><h1 id="viewTitle">Dashboard</h1></div><div id="topActions"></div></div>
+    <div id="view"></div>
+    <div class="footer-note">TYFP Management Hub · Klickbare Demo (Phase 2) · Erstellt als Diskussionsgrundlage für das Weekly am 4. Januar 2027 · Vertraulich, nur intern</div>
+  </main>
+</div>
+<div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<div class="scrim" id="scrim" onclick="toggleMenu()"></div>
+<script>
+/* ================= Fiktive Testdaten ================= */
+const DB = {
+  players:[
+    {id:'p1',name:'Noah Keller',initials:'NK',pos:'ZOM',club:'FC Beispielstadt U16',jg:2010,kat:'U-16',region:'Zentralschweiz',vertragBis:'2027-06-30',status:'Portfolio',ident:5,dev:[62,68,74,81],devLabels:['Q1','Q2','Q3','Q4'],ampel:'gruen',
+     notiz:'Aussergewöhnliche Spielintelligenz, beidfüssig stark. Hohe Identifikation mit TYFP.',
+     berichte:[{d:'2026-11-14',von:'A. Meier (fiktiv)',t:'Enge Raumbeherrschung überdurchschnittlich. Entscheidet schnell unter Druck.',score:4},
+               {d:'2026-09-02',von:'A. Meier (fiktiv)',t:'Erste Sichtung. Physisch hinten, spielerisch weit vorne.',score:4}],
+     ziele:['Stammplatz U16 sichern','Rechtsfuss-Abschluss trainieren'],
+     bio:{quartal:'Q1',reif:'durchschnittlich',trainingsalter:6}},
+    {id:'p2',name:'Leandro Brunner',initials:'LB',pos:'ST',club:'SC Musterthal U15',jg:2011,kat:'U-15',region:'Ostschweiz',vertragBis:'2027-03-31',status:'Portfolio',ident:4,dev:[55,60,64,70],devLabels:['Q1','Q2','Q3','Q4'],ampel:'gelb',
+     notiz:'Torgefährlich, Abschluss stark. Kooperation im Alltag aktuell schwierig, Gespräch geplant.',
+     berichte:[{d:'2026-10-21',von:'B. Studer (fiktiv)',t:'Zwei Tore, ein Assist. Läuferisch starke Tiefe.',score:4}],
+     ziele:['Verhaltensziele klären','Kopfballspiel verbessern'],
+     bio:{quartal:'Q4',reif:'frühreif',trainingsalter:5}},
+    {id:'p3',name:'Milan Stocker',initials:'MS',pos:'IV',club:'FC Exempel U17',jg:2009,kat:'U-17',region:'Mittelland',vertragBis:'2028-06-30',status:'Portfolio',ident:5,dev:[70,72,75,79],devLabels:['Q1','Q2','Q3','Q4'],ampel:'gruen',
+     notiz:'Ruhiger Aufbauspieler, starke Passschärfe. Führungspersönlichkeit.',
+     berichte:[{d:'2026-11-28',von:'M. Fontana (fiktiv)',t:'Spieleröffnung unter Pressing souverän.',score:4}],
+     ziele:['Antrittstraining','Schwacher Fuss: lange Bälle'],
+     bio:{quartal:'Q2',reif:'durchschnittlich',trainingsalter:8}},
+    {id:'p4',name:'Timo Wenger',initials:'TW',pos:'TW',club:'FC Vorbild U16',jg:2010,kat:'U-16',region:'Nordwestschweiz',vertragBis:'2027-08-31',status:'Portfolio',ident:3,dev:[58,63,65,66],devLabels:['Q1','Q2','Q3','Q4'],ampel:'rot',
+     notiz:'Talent auf der Linie klar vorhanden. Entwicklung stagniert, Vertragsgespräch mit Klub nötig.',
+     berichte:[{d:'2026-08-30',von:'D. Hofer (fiktiv)',t:'Starke Reflexe, unsicheres Herauslaufen.',score:3}],
+     ziele:['Torwart-Coaching intensivieren','Situation mit Klub klären'],
+     bio:{quartal:'Q3',reif:'spät',trainingsalter:4}}
+  ],
+  scouting:[
+    {id:'s1',name:'Dario Fontana',initials:'DF',pos:'ZM',club:'FC Musterwil FE-14',jg:2012,kat:'FE-14',region:'Zentralschweiz',strategie:'Angebotsorientiert',stage:'watchlist',prio:'A',scout:'A. Meier (fiktiv)',sichtungen:3,letzte:'2026-11-30',q:[5,4,5,4,4,5],
+     notizen:'Aussergewöhnliche Übersicht, leitet Spiel schon in FE-14. Wirkt physisch klein, vermutlich spätreif. Geb. Q3. Familie wirkt sehr unterstützend.'},
+    {id:'s2',name:'Leon Krähenbühl',initials:'LK',pos:'LA',club:'SC Exemplar U15',jg:2011,kat:'U-15',region:'Mittelland',strategie:'Bedarfsorientiert',stage:'sichtung',prio:'B',scout:'D. Hofer (fiktiv)',sichtungen:1,letzte:'2026-11-22',q:[4,4,3,3,2,4],
+     notizen:'Sehr schnell, vertikal stark. Suchprofil «schneller Aussenstürmer» deckt sich. Identifikation mit TYFP noch unklar.'},
+    {id:'s3',name:'Silvan Roth',initials:'SR',pos:'ZM',club:'FC Prototyp FE-14',jg:2012,kat:'FE-14',region:'Ostschweiz',strategie:'Angebotsorientiert',stage:'beobachtung',prio:'C',scout:'B. Studer (fiktiv)',sichtungen:1,letzte:'2026-10-05',q:[3,3,4,4,3,3],
+     notizen:'Solide, ohne herausragenden USP bisher. Monitoring weiterführen.'},
+    {id:'s4',name:'Nico Allemann',initials:'NA',pos:'ST',club:'FC Dummy U15',jg:2011,kat:'U-15',region:'Zentralschweiz',strategie:'Bedarfsorientiert',stage:'potenzialanalyse',prio:'A',scout:'A. Meier (fiktiv)',sichtungen:4,letzte:'2026-12-02',q:[5,5,4,5,4,5],
+     notizen:'Vierfachsichtung abgeschlossen. Torgefahr + intrinsische Motivation auffällig stark. Trainer lobt Arbeitsbereitschaft. Reifestand: durchschnittlich.'},
+    {id:'s5',name:'Elia Frei',initials:'EF',pos:'RV',club:'FC Testfeld FE-14',jg:2012,kat:'FE-14',region:'Nordwestschweiz',strategie:'Angebotsorientiert',stage:'sichtung',prio:'B',scout:'E. Zingg (fiktiv)',sichtungen:2,letzte:'2026-11-18',q:[4,3,4,4,3,3],
+     notizen:'Defensiv stark im 1:1, offensiv ausbaufähig. Geb. Q1, körperlich weiter als Alterskollegen: Relative-Age-Effekt beachten.'},
+    {id:'s6',name:'Jonas Baumann',initials:'JB',pos:'ZOM',club:'FC Beispiel FE-14',jg:2012,kat:'FE-14',region:'Zentralschweiz',strategie:'Angebotsorientiert',stage:'selektion',prio:'A',scout:'A. Meier (fiktiv)',sichtungen:5,letzte:'2026-12-04',q:[5,4,5,5,5,4],
+     notizen:'Fünf Sichtungen, konstant hohes Niveau. PISTE-Beurteilung abgeschlossen, Trainergespräch geführt. Empfehlung: Selektion, Gespräch mit Familie.'}
+  ],
+  kriterien:['Potenzial','USP / besondere Qualität','Intrinsische Motivation','Entwicklungsbereitschaft','Identifikation mit TYFP','Sportl. + wirtschaftl. Perspektive'],
+  weekly:{
+    datum:'Montag, 4. Januar 2027, 14:00–16:00',
+    ort:'Ort gemäss Einladung (Demo)',
+    teilnehmer:['Luca F.','Eric A.','N. Berger (fiktiv)','R. Lang (fiktiv)'],
+    traktanden:[
+      {id:'t1',no:1,titel:'Selektion: Jonas Baumann (FE-14)',dauer:8,block:4,verantwortlich:'Eric A.',playerRef:'s6',typ:'Scouting',
+       beschluss:'',status:'offen',
+       unterlagen:'PISTE-Beurteilung aus 5 Sichtungen liegt vor. Empfehlung: aufnehmen, Familiengespräch ansetzen.'},
+      {id:'t2',no:2,titel:'Vertrag Timo Wenger läuft aus (Aug 2027)',dauer:15,block:3,verantwortlich:'R. Lang (fiktiv)',playerRef:'p4',typ:'Vertrag',
+       beschluss:'',status:'offen',
+       unterlagen:'Vertragsende 31.08.2027. Der 12-Monats-Alarm wurde am 31.08.2026 ausgelöst, das Klubgespräch steht noch aus.'},
+      {id:'t3',no:3,titel:'Kooperation Leandro Brunner: Stand und nächste Schritte',dauer:15,block:2,verantwortlich:'N. Berger (fiktiv)',playerRef:'p2',typ:'Development',
+       beschluss:'',status:'offen',
+       unterlagen:'Ampel gelb. Gespräch mit Spieler und Eltern vorgeschlagen.'},
+      {id:'t4',no:4,titel:'Scouting-Aufträge Januar: Suchprofile U-15',dauer:7,block:4,verantwortlich:'Eric A.',playerRef:null,typ:'Strategie',
+       beschluss:'',status:'offen',
+       unterlagen:'Bedarfsorientiert: schneller Aussenstürmer + spielstarker Innenverteidiger gesucht.'}
+    ]
+  },
+  tasks:[
+    {id:'a1',titel:'Nachsichtung Leon Krähenbühl (2. Sichtung)',wer:'D. Hofer (fiktiv)',faellig:'2026-12-20',status:'offen',playerRef:'s2',quelle:'Scouting'},
+    {id:'a2',titel:'Trainergespräch FC Musterwil zu Dario Fontana',wer:'Eric A.',faellig:'2026-12-15',status:'in_arbeit',playerRef:'s1',quelle:'Scouting'},
+    {id:'a3',titel:'Klubgespräch Vertrag Timo Wenger vorbereiten',wer:'R. Lang (fiktiv)',faellig:'2026-12-12',status:'offen',playerRef:'p4',quelle:'Vertrag'},
+    {id:'a4',titel:'Entwicklungsziele Noah Keller Q1 aktualisieren',wer:'N. Berger (fiktiv)',faellig:'2027-01-10',status:'offen',playerRef:'p1',quelle:'Development'},
+    {id:'a5',titel:'Redaktionsplan Januar finalisieren',wer:'Eric A.',faellig:'2026-12-19',status:'erledigt',playerRef:null,quelle:'Marketing'}
+  ],
+  vertraege:[
+    {spieler:'Noah Keller',ref:'p1',typ:'Beratervertrag',von:'2024-07-01',bis:'2027-06-30',status:'Ablauf < 12 Monate'},
+    {spieler:'Leandro Brunner',ref:'p2',typ:'Beratervertrag',von:'2024-01-15',bis:'2027-03-31',status:'Erneuerung prüfen'},
+    {spieler:'Milan Stocker',ref:'p3',typ:'Beratervertrag',von:'2025-07-01',bis:'2028-06-30',status:'läuft'},
+    {spieler:'Timo Wenger',ref:'p4',typ:'Beratervertrag',von:'2023-08-01',bis:'2027-08-31',status:'Ablauf < 12 Monate'},
+    {spieler:'Jonas Baumann (Kandidat)',ref:'s6',typ:'Beratervertrag (Entwurf)',von:'—',bis:'—',status:'In Selektion'}
+  ]
+};
+const STAGES=[['sichtung','Sichtung'],['beobachtung','Beobachtung'],['watchlist','Watchlist'],['potenzialanalyse','Potenzialanalyse'],['selektion','Selektion']];
+const state={view:'dashboard',playerId:null,profTab:'uebersicht',scoutFilter:'alle',scoutKat:'alle'};
+function saveLocal(){try{localStorage.setItem('tyfpDemo5',JSON.stringify({tasks:DB.tasks,scouting:DB.scouting,traktanden:DB.weekly.traktanden}))}catch(e){}}
+function loadLocal(){try{const d=JSON.parse(localStorage.getItem('tyfpDemo5'));if(d){DB.tasks=d.tasks;DB.scouting=d.scouting;DB.weekly.traktanden=d.traktanden}}catch(e){}}
+loadLocal();
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function byId(id){return DB.players.find(p=>p.id===id)||DB.scouting.find(s=>s.id===id)}
+function nameOf(id){const x=byId(id);return x?x.name:'—'}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function openModal(html){document.getElementById('modal').innerHTML=html;document.getElementById('overlay').classList.add('open')}
+function closeModal(){document.getElementById('overlay').classList.remove('open')}
+document.getElementById('overlay').addEventListener('click',e=>{if(e.target.id==='overlay')closeModal()});
+function stars(n){return '★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span>'}
+function spark(vals){const max=100,w=220,h=46;const pts=vals.map((v,i)=>((i*(w/(vals.length-1))).toFixed(1))+','+(h-(v/max*h)).toFixed(1)).join(' ');
+ return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline points="'+pts+'" fill="none" stroke="#BE9132" stroke-width="2"/>'+vals.map((v,i)=>'<circle cx="'+(i*(w/(vals.length-1))).toFixed(1)+'" cy="'+(h-(v/max*h)).toFixed(1)+'" r="3" fill="#BE9132"/>').join('')+'</svg>'}
+function daysUntil(d){return Math.ceil((new Date(d)-new Date('2026-12-06'))/86400000)}
+function fmtRest(bis){const t=new Date('2026-12-06T00:00:00'),e=new Date(bis+'T00:00:00');if(!(e>t))return 'abgelaufen';let m=(e.getFullYear()-t.getFullYear())*12+(e.getMonth()-t.getMonth());let a=new Date(t);a.setMonth(a.getMonth()+m);if(a>e){m--;a=new Date(t);a.setMonth(a.getMonth()+m)}const dd=Math.round((e-a)/86400000);return m>0?m+' Mt. '+dd+' Tg.':dd+' Tg.'}
+/* ================= Views ================= */
+const TITLES={dashboard:'Dashboard',weekly:'Weekly Meeting',tasks:'Aufgaben',portfolio:'Spielerportfolio',player:'Spielerprofil',scouting:'Scouting',pipeline:'Scouting-Pipeline',development:'Development',transfers:'Transfer & Verträge'};
+
+function vDashboard(){
+  const offeneTasks=DB.tasks.filter(t=>t.status!=='erledigt');
+  const ueberfaellig=offeneTasks.filter(t=>daysUntil(t.faellig)<0);
+  const wl=DB.scouting.filter(s=>s.stage==='watchlist'||s.stage==='potenzialanalyse'||s.stage==='selektion');
+  const alarm=DB.vertraege.filter(v=>v.status!=='läuft');
+  let h='<div class="grid g4">';
+  h+='<div class="card kpi"><div class="num">'+DB.players.length+'</div><div class="lbl">Spieler im Portfolio</div><div class="delta"><b>+'+DB.scouting.filter(s=>s.stage==='selektion').length+'</b> in Selektion</div></div>';
+  h+='<div class="card kpi"><div class="num">'+DB.scouting.length+'</div><div class="lbl">Scouting-Kandidaten</div><div class="delta"><b>'+DB.scouting.filter(s=>s.prio==='A').length+'</b> Priorität A · High Potential</div></div>';
+  h+='<div class="card kpi"><div class="num">'+offeneTasks.length+'</div><div class="lbl">Offene Aufgaben</div><div class="delta">'+(ueberfaellig.length?'<b style="color:var(--red)">'+ueberfaellig.length+' überfällig</b>':'keine überfällig')+'</div></div>';
+  h+='<div class="card kpi"><div class="num">'+alarm.length+'</div><div class="lbl">Vertragsthemen</div><div class="delta">12-Monats-Alarm aktiv</div></div>';
+  h+='</div><div class="grid g2 mt16">';
+  h+='<div class="card"><h3>Nächstes Weekly <span class="more" onclick="go(\'weekly\')">öffnen →</span></h3>';
+  h+='<div style="font-weight:700;font-size:15px">'+DB.weekly.datum+'</div><div class="mut small">'+DB.weekly.ort+' · '+DB.weekly.teilnehmer.join(', ')+'</div>';
+  h+='<div class="mt16">'+DB.weekly.traktanden.map(t=>'<div class="listrow"><span class="gold" style="font-weight:800">'+t.no+'</span><div style="flex:1"><div>'+esc(t.titel)+'</div><div class="mut small">'+t.verantwortlich+' · '+t.dauer+' Min'+(t.beschluss?' · <span class="gold">entschieden</span>':'')+'</div></div></div>').join('')+'</div></div>';
+  h+='<div class="card"><h3>Handlungsbedarf <span class="more" onclick="go(\'tasks\')">alle Aufgaben →</span></h3>';
+  h+=offeneTasks.slice(0,5).map(t=>'<div class="listrow"><span class="dot" style="background:'+(daysUntil(t.faellig)<0?'var(--red)':daysUntil(t.faellig)<=7?'var(--amber)':'var(--green)')+'"></span><div style="flex:1"><div>'+esc(t.titel)+'</div><div class="mut small">'+t.wer+' · fällig '+t.faellig+'</div></div>'+(t.playerRef?'<span class="badge gold" style="cursor:pointer" onclick="goPlayer(\''+t.playerRef+'\')">'+esc(nameOf(t.playerRef))+'</span>':'')+'</div>').join('')+'</div>';
+  h+='</div><div class="grid g2 mt16">';
+  h+='<div class="card"><h3>Scouting-Pipeline <span class="more" onclick="go(\'pipeline\')">öffnen →</span></h3>';
+  h+=STAGES.map(([k,l])=>{const n=DB.scouting.filter(s=>s.stage===k).length;const pct=Math.round(n/DB.scouting.length*100);
+    return '<div class="listrow"><div style="width:150px">'+l+'</div><div style="flex:1;height:8px;background:var(--panel2);border-radius:4px"><div style="width:'+Math.max(pct,4)+'%;height:100%;background:var(--gold);border-radius:4px"></div></div><div style="width:20px;text-align:right" class="mut">'+n+'</div></div>'}).join('')+'</div>';
+  h+='<div class="card"><h3>Vertragsabläufe <span class="more" onclick="go(\'transfers\')">öffnen →</span></h3>';
+  h+=alarm.map(v=>'<div class="listrow"><div style="flex:1"><div>'+esc(v.spieler)+'</div><div class="mut small">'+v.typ+' · bis '+v.bis+'</div></div><span class="badge '+(v.status.includes('Ablauf')?'red':'amber')+'">'+v.status+'</span></div>').join('')+'</div>';
+  h+='</div>';
+  return h;
+}
+
+function vPortfolio(){
+  let h='<div class="grid g2">';
+  h+=DB.players.map(p=>{
+    const offen=DB.tasks.filter(t=>t.playerRef===p.id&&t.status!=='erledigt').length;
+    const amp=p.ampel==='gruen'?'var(--green)':p.ampel==='gelb'?'var(--amber)':'var(--red)';
+    return '<div class="card clickable" style="cursor:pointer" onclick="goPlayer(\''+p.id+'\')"><div class="row"><div class="avatar">'+p.initials+'</div><div style="flex:1"><div style="font-weight:700;font-size:15px">'+p.name+'</div><div class="mut small">'+p.pos+' · '+p.club+' · Jg. '+p.jg+' ('+p.kat+')</div></div><span class="dot" style="background:'+amp+'" title="Entwicklungs-Ampel"></span></div>'+
+    '<div class="mt16">'+spark(p.dev)+'</div>'+
+    '<div class="row mt8" style="justify-content:space-between"><span class="mut small">Vertrag bis '+p.vertragBis+'</span>'+(offen?'<span class="badge blue">'+offen+' offene Aufgabe'+(offen>1?'n':'')+'</span>':'<span class="badge">keine offenen Aufgaben</span>')+'</div></div>';
+  }).join('')+'</div>';
+  h+='<div class="card mt16"><h3>Aus dem Scouting übernehmbar</h3>'+DB.scouting.filter(s=>s.stage==='selektion').map(s=>'<div class="listrow"><div class="avatar">'+s.initials+'</div><div style="flex:1"><div style="font-weight:700">'+s.name+'</div><div class="mut small">'+s.pos+' · '+s.club+' · Selektionsempfehlung liegt vor</div></div><button class="btn sm ghost" onclick="event.stopPropagation();uebernehmen(\''+s.id+'\')">Ins Portfolio übernehmen</button></div>').join('')+'<div class="mut small mt8">Übernahme ohne Doppelerfassung: Stammdaten, Berichte und Historie werden mitübernommen. <span class="badge gold">Demo</span></div></div>';
+  return h;
+}
+
+function uebernehmen(sid){
+  const s=DB.scouting.find(x=>x.id===sid);
+  openModal('<button class="x" onclick="closeModal()">✕</button><h2>Ins Portfolio übernehmen</h2><p class="mut small mb16">'+s.name+' · '+s.pos+' · '+s.club+'</p><p>Folgende Daten werden übernommen, ohne dass etwas doppelt erfasst wird:</p><ul class="small" style="margin:12px 0 18px 18px;line-height:1.9"><li>Stammdaten aus dem Scouting-Dossier</li><li>'+s.sichtungen+' Sichtungsberichte mit Zeitverlauf</li><li>PISTE-Einschätzung ('+s.q.join(' · ')+' / 5)</li><li>Offene Aufgaben und Besprechungshistorie</li></ul><p class="mut small mb16">Im produktiven System entsteht so das Spielerdossier, inkl. Einwilligungen der Eltern (Datenschutz: minderjährige Spieler).</p><div class="row"><button class="btn" onclick="closeModal();toast(\'Im Demo-Modus nicht dauerhaft gespeichert.\')">Übernehmen (Demo)</button><button class="btn ghost" onclick="closeModal()">Abbrechen</button></div>');
+}
+
+function vPlayer(id){
+  const p=DB.players.find(x=>x.id===id);
+  if(!p)return vScoutProfil(id);
+  const tab=state.profTab;
+  let h='<div class="card"><div class="row"><div class="avatar lg">'+p.initials+'</div><div style="flex:1"><div style="font-size:19px;font-weight:800">'+p.name+'</div><div class="mut">'+p.pos+' · '+p.club+' · Jg. '+p.jg+' · '+p.kat+' · '+p.region+'</div></div><div style="text-align:right"><div class="mut small">Identifikation TYFP</div><div class="star">'+stars(p.ident)+'</div></div></div></div>';
+  h+='<div class="tabs mt16">'+[['uebersicht','Übersicht'],['entwicklung','Entwicklung'],['berichte','Berichte'],['vertrag','Vertrag & Historie']].map(([k,l])=>'<button class="'+(tab===k?'active':'')+'" onclick="state.profTab=\''+k+'\';render()">'+l+'</button>').join('')+'</div>';
+  if(tab==='uebersicht'){
+    h+='<div class="grid g2"><div class="card"><h3>Stammdaten</h3><table>'+
+      '<tr><td class="mut">Position</td><td>'+p.pos+'</td></tr><tr><td class="mut">Klub</td><td>'+p.club+'</td></tr><tr><td class="mut">Jahrgang</td><td>'+p.jg+' ('+p.kat+')</td></tr><tr><td class="mut">Geburtsquartal</td><td>'+p.bio.quartal+'</td></tr><tr><td class="mut">Reifestand</td><td>'+p.bio.reif+'</td></tr><tr><td class="mut">Trainingsalter</td><td>'+p.bio.trainingsalter+' Jahre</td></tr></table>'+
+      '<p class="small mut mt16">Biologisches Alter und Geburtsquartal dienen der Einordnung (Relative Age Effect, Bio-Banding). Keine Selektion allein auf dieser Basis.</p></div>';
+    h+='<div class="card"><h3>Aktuelle Einschätzung</h3><p>'+esc(p.notiz)+'</p><h3 class="mt16">Zielsetzungen</h3>'+p.ziele.map(z=>'<div class="listrow"><span class="gold">→</span>'+esc(z)+'</div>').join('')+'</div></div>';
+    const tk=DB.tasks.filter(t=>t.playerRef===p.id);
+    h+='<div class="card mt16"><h3>Verknüpfte Aufgaben</h3>'+(tk.length?tk.map(t=>'<div class="listrow"><span class="dot" style="background:'+(t.status==='erledigt'?'var(--green)':'var(--amber)')+'"></span><div style="flex:1">'+esc(t.titel)+'</div><span class="mut small">'+t.wer+' · '+t.faellig+'</span></div>').join(''):'<p class="mut small">Keine Aufgaben.</p>')+'</div>';
+  }
+  if(tab==='entwicklung'){
+    h+='<div class="grid g2"><div class="card"><h3>Entwicklungsverlauf (Index, fiktiv)</h3><div class="mt16">'+spark(p.dev)+'</div><div class="row mut small" style="justify-content:space-between;width:220px">'+p.devLabels.map(l=>'<span>'+l+'</span>').join('')+'</div><p class="mut small mt16">Vergleich der Beobachtungszeitpunkte. Quelle im Produktivbetrieb: PDA (Player Development App), verlinkt statt doppelt erfasst. <span class="badge gold">Demo</span></p></div>';
+    h+='<div class="card"><h3>Dimensionen (Technik · Taktik · Mental · Athletik)</h3>'+[['Technik',p.dev[3]],['Taktik',p.dev[3]-6],['Mental',p.dev[3]-2],['Athletik',p.dev[3]-10]].map(([l,v])=>'<div class="listrow"><div style="width:90px" class="small">'+l+'</div><div style="flex:1;height:8px;background:var(--panel2);border-radius:4px"><div style="width:'+v+'%;height:100%;background:var(--gold);border-radius:4px"></div></div></div>').join('')+'<p class="mut small mt16">Detailbeurteilungen und Videos bleiben in der PDA; der Hub verlinkt darauf. <span class="badge gold">Demo</span></p></div></div>';
+  }
+  if(tab==='berichte'){
+    h+='<div class="card"><h3>Scouting- &amp; Besprechungshistorie</h3>'+p.berichte.map(b=>'<div class="listrow"><div style="flex:1"><div>'+esc(b.t)+'</div><div class="mut small">'+b.d+' · '+b.von+'</div></div><span class="star">'+stars(b.score)+'</span></div>').join('')+'</div>';
+  }
+  if(tab==='vertrag'){
+    const v=DB.vertraege.find(x=>x.ref===p.id);
+    h+='<div class="card"><h3>Vertrag</h3>'+(v?'<table><tr><td class="mut">Typ</td><td>'+v.typ+'</td></tr><tr><td class="mut">Laufzeit</td><td>'+v.von+' bis '+v.bis+'</td></tr><tr><td class="mut">Status</td><td><span class="badge '+(v.status==='läuft'?'green':v.status.includes('Ablauf')?'red':'amber')+'">'+v.status+'</span></td></tr></table><p class="mut small mt16">Automatische Erinnerung 12 Monate vor Ablauf, konfigurierbare Intervalle und Eskalation an die GL. Erinnerungen laufen serverseitig, unabhängig davon, ob jemand eingeloggt ist. <span class="badge gold">geplant</span></p>':'<p class="mut">Kein Vertrag erfasst.</p>')+'</div>';
+  }
+  return h;
+}
+function vScoutProfil(id){
+  const s=DB.scouting.find(x=>x.id===id); if(!s)return '<p class="mut">Nicht gefunden.</p>';
+  const stageLabel=STAGES.find(([k])=>k===s.stage)[1];
+  let h='<div class="card"><div class="row"><div class="avatar lg">'+s.initials+'</div><div style="flex:1"><div style="font-size:19px;font-weight:800">'+s.name+' <span class="prio '+s.prio+'" style="vertical-align:middle">'+s.prio+'</span></div><div class="mut">'+s.pos+' · '+s.club+' · Jg. '+s.jg+' · '+s.kat+' · '+s.region+'</div></div><div style="text-align:right"><span class="badge gold">'+stageLabel+'</span><div class="mut small mt8">'+s.strategie+' · '+s.sichtungen+' Sichtung(en)</div></div></div></div>';
+  h+='<div class="grid g2 mt16"><div class="card"><h3>TYFP-Spielerprofil: 6 Kriterien (1–5)</h3>'+DB.kriterien.map((k,i)=>'<div class="listrow"><div style="flex:1" class="small">'+k+'</div><span class="star">'+stars(s.q[i])+'</span></div>').join('')+'<p class="mut small mt16">Einstufung nach PISTE: prognostisch, integrativ, systematisch, mit Trainereinschätzung. Scores unterstützen den Entscheid, sie entscheiden nicht automatisch.</p></div>';
+  h+='<div class="card"><h3>Notizen &amp; Einordnung</h3><p>'+esc(s.notizen)+'</p><h3 class="mt16">Prozess</h3><div class="row" style="flex-wrap:wrap;gap:6px">'+STAGES.map(([k,l])=>'<span class="badge '+(k===s.stage?'gold':'')+'">'+l+'</span>').join('<span class="mut">→</span>')+'</div>';
+  h+='<div class="mt16 row"><button class="btn sm" onclick="openObservation(\''+s.id+'\')">Neue Beobachtung erfassen</button> <button class="btn sm ghost" onclick="advanceStage(\''+s.id+'\')">Nächste Prozessstufe</button></div></div></div>';
+  const tk=DB.tasks.filter(t=>t.playerRef===s.id&&t.status!=='erledigt');
+  h+='<div class="card mt16"><h3>Offene Folgeaufgaben</h3>'+(tk.length?tk.map(t=>'<div class="listrow"><div style="flex:1">'+esc(t.titel)+'</div><span class="mut small">'+t.wer+' · fällig '+t.faellig+'</span></div>').join(''):'<p class="mut small">Keine.</p>')+'</div>';
+  return h;
+}
+
+function vScouting(){
+  const kat=state.scoutKat;
+  const list=DB.scouting.filter(s=>kat==='alle'||s.kat===kat);
+  let h='<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><div class="row">'
+    +'<select style="width:auto" onchange="state.scoutKat=this.value;render()"><option value="alle"'+(kat==='alle'?' selected':'')+'>Alle Kategorien</option><option value="FE-14"'+(kat==='FE-14'?' selected':'')+'>FE-14 · angebotsorientiert</option><option value="U-15"'+(kat==='U-15'?' selected':'')+'>U-15 · bedarfsorientiert</option></select>'
+    +'<span class="pill">'+list.length+' Kandidaten</span></div>'
+    +'<button class="btn" onclick="openObservation(null)">+ Beobachtung erfassen</button></div></div>';
+  h+='<div class="card mt16"><h3>Scouting-Datenbank</h3><table><tr><th></th><th>Name</th><th>Pos</th><th>Klub</th><th>Kat</th><th>Region</th><th>Strategie</th><th>Stufe</th><th>Sichtungen</th><th>Scout</th></tr>';
+  h+=list.map(s=>{const st=STAGES.find(([k])=>k===s.stage)[1];
+    return '<tr class="clickable" onclick="goPlayer(\''+s.id+'\')"><td><span class="prio '+s.prio+'">'+s.prio+'</span></td><td style="font-weight:700">'+s.name+'</td><td>'+s.pos+'</td><td class="mut">'+s.club+'</td><td>'+s.kat+'</td><td class="mut">'+s.region+'</td><td class="mut small">'+s.strategie+'</td><td><span class="badge gold">'+st+'</span></td><td>'+s.sichtungen+'</td><td class="mut small">'+s.scout+'</td></tr>'}).join('');
+  h+='</table><p class="mut small mt16">Filter nach Position, Region, Klub, Priorität und Scout sind im MVP vorgesehen. <span class="badge gold">Demo</span></p></div>';
+  return h;
+}
+
+function advanceStage(id){
+  const s=DB.scouting.find(x=>x.id===id); const i=STAGES.findIndex(([k])=>k===s.stage);
+  if(i<STAGES.length-1){s.stage=STAGES[i+1][0];saveLocal();toast(s.name+': '+STAGES[i][1]+' → '+STAGES[i+1][1]);render()}
+  else toast('Bereits in der letzten Stufe (Selektion).');
+}
+
+function openObservation(prefill){
+  const opts=DB.scouting.map(s=>'<option value="'+s.id+'"'+(s.id===prefill?' selected':'')+'>'+s.name+' ('+s.club+')</option>').join('');
+  let rows=DB.kriterien.map((k,i)=>'<div class="listrow"><div style="flex:1" class="small">'+k+'</div><select id="q'+i+'" style="width:80px"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>').join('');
+  openModal('<button class="x" onclick="closeModal()">✕</button><h2>Beobachtungsbericht</h2><p class="mut small">PISTE-basiert · prognostisch · integrativ · systematisch · mit Trainereinschätzung</p>'
+   +'<label>Spieler</label><select id="obPlayer">'+opts+'</select>'
+   +'<div class="grid g2"><div><label>Datum</label><input type="date" id="obDate" value="2026-12-06"></div><div><label>Wettbewerb / Anlass</label><input id="obEvent" placeholder="z.B. FE-14 Meisterschaft"></div></div>'
+   +'<label>Bewertung der 6 TYFP-Kriterien</label>'+rows
+   +'<label>Einschätzung (Text)</label><textarea id="obText" rows="3" placeholder="Stärken, USP, Reifestand, Umfeld, Trainereinschätzung …"></textarea>'
+   +'<label>Folgeaktion</label><select id="obFollow"><option value="">Keine</option><option value="watch">Auf Watchlist setzen</option><option value="task">Nachsichtung als Aufgabe erstellen</option></select>'
+   +'<div class="row mt16"><button class="btn" onclick="saveObservation()">Speichern</button><button class="btn ghost" onclick="closeModal()">Abbrechen</button></div>');
+}
+function saveObservation(){
+  const sid=document.getElementById('obPlayer').value; const s=DB.scouting.find(x=>x.id===sid);
+  s.sichtungen++; s.letzte=document.getElementById('obDate').value;
+  for(let i=0;i<6;i++)s.q[i]=parseInt(document.getElementById('q'+i).value);
+  const f=document.getElementById('obFollow').value;
+  if(f==='watch'&&['sichtung','beobachtung'].includes(s.stage))s.stage='watchlist';
+  if(f==='task')DB.tasks.unshift({id:'a'+(Date.now()),titel:'Nachsichtung '+s.name+' ('+s.club+')',wer:s.scout,faellig:'2027-01-15',status:'offen',playerRef:s.id,quelle:'Scouting'});
+  saveLocal(); closeModal(); toast('Beobachtung gespeichert · Sichtung Nr. '+s.sichtungen+' für '+s.name); render();
+}
+
+function vPipeline(){
+  let h='<div class="kanban">'+STAGES.map(([k,l])=>{
+    const items=DB.scouting.filter(s=>s.stage===k);
+    return '<div class="kcol"><h4>'+l+' <span>'+items.length+'</span></h4>'+items.map(s=>'<div class="kcard" onclick="goPlayer(\''+s.id+'\')"><div class="row" style="justify-content:space-between"><span class="nm">'+s.name+'</span><span class="prio '+s.prio+'">'+s.prio+'</span></div><div class="meta">'+s.pos+' · '+s.kat+' · '+s.sichtungen+' Sichtung(en)</div><div class="meta">'+s.scout+'</div></div>').join('')+'</div>'}).join('')+'</div>';
+  h+='<p class="mut small mt16">Karte öffnet das Scouting-Dossier; Stufenwechsel erfolgt im Dossier über «Nächste Prozessstufe». Drag &amp; Drop ist im MVP vorgesehen. <span class="badge gold">Demo</span></p>';
+  return h;
+}
+function vWeekly(){
+  const w=DB.weekly;
+  let h='<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><div><div style="font-weight:700;font-size:15px">'+w.datum+'</div><div class="mut small">'+w.ort+' · '+w.teilnehmer.join(', ')+'</div></div><div class="row"><span class="badge green">Live-Cockpit</span><button class="btn sm ghost" onclick="toast(\'Wiederkehrende Serie: wöchentlich, Montag 14:00. (Demo)\')">Serie bearbeiten</button></div></div></div>';
+  h+='<div class="mt16">'+w.traktanden.map(t=>{
+    const ref=t.playerRef?byId(t.playerRef):null;
+    return '<div class="trak"><div class="no">'+t.no+'</div><div class="body"><div class="t">'+esc(t.titel)+'</div><div class="meta">'+t.verantwortlich+' · '+t.dauer+' Min · '+t.typ+(ref?' · <a class="gold" style="cursor:pointer" onclick="goPlayer(\''+t.playerRef+'\')">Dossier: '+esc(ref.name)+' →</a>':'')+'</div><div class="small mt8">'+esc(t.unterlagen)+'</div>'
+     +(t.beschluss?'<div class="mt8" style="border-left:2px solid var(--gold);padding-left:10px"><div class="small"><b class="gold">Entscheid:</b> '+esc(t.beschluss)+'</div></div>':'')
+     +'</div><div style="min-width:150px;text-align:right">'+(t.beschluss?'<span class="badge green">entschieden</span>':'<button class="btn sm" onclick="openDecision(\''+t.id+'\')">Entscheid erfassen</button>')+'</div></div>'}).join('')+'</div>';
+  const pend=DB.tasks.filter(t=>t.status!=='erledigt'&&t.quelle==='Weekly');
+  h+='<div class="grid g2 mt16"><div class="card"><h3>Pendenzen aus Weeklys</h3>'+(pend.length?pend.map(t=>'<div class="listrow"><div style="flex:1">'+esc(t.titel)+'</div><span class="mut small">'+t.wer+' · '+t.faellig+'</span></div>').join(''):'<p class="mut small">Keine offenen Weekly-Pendenzen.</p>')+'<p class="mut small mt8">Offene Pendenzen werden automatisch ins nächste Weekly übernommen. <span class="badge gold">geplant</span></p></div>';
+  h+='<div class="card"><h3>Protokoll &amp; Suche</h3><p class="mut small">Entscheidungsverlauf, Protokoll-Export und Volltextsuche über alle Sitzungen sind für den MVP vorgesehen. <span class="badge gold">Demo</span></p></div></div>';
+  return h;
+}
+function openDecision(tid){
+  const t=DB.weekly.traktanden.find(x=>x.id===tid);
+  openModal('<button class="x" onclick="closeModal()">✕</button><h2>Entscheid · Traktandum '+t.no+'</h2><p class="mut small mb16">'+esc(t.titel)+'</p>'
+   +'<label>Entscheid</label><textarea id="deText" rows="3" placeholder="Was wurde entschieden?"></textarea>'
+   +'<label>Aufgabe aus Entscheid erstellen</label><input id="deTask" placeholder="Folgeaufgabe (Titel)">'
+   +'<div class="grid g2"><div><label>Verantwortlich</label><select id="deWer"><option>Luca F.</option><option>Eric A.</option><option>N. Berger (fiktiv)</option><option>R. Lang (fiktiv)</option><option>A. Meier (fiktiv)</option><option>B. Studer (fiktiv)</option><option>C. Vogel (fiktiv)</option><option>D. Hofer (fiktiv)</option><option>E. Zingg (fiktiv)</option></select></div><div><label>Frist</label><input type="date" id="deDue" value="2026-12-22"></div></div>'
+   +'<div class="row mt16"><button class="btn" onclick="saveDecision(\''+tid+'\')">Speichern</button><button class="btn ghost" onclick="closeModal()">Abbrechen</button></div>');
+}
+function saveDecision(tid){
+  const t=DB.weekly.traktanden.find(x=>x.id===tid);
+  t.beschluss=document.getElementById('deText').value||'Entscheid erfasst.';
+  const tt=document.getElementById('deTask').value;
+  if(tt)DB.tasks.unshift({id:'a'+Date.now(),titel:tt,wer:document.getElementById('deWer').value,faellig:document.getElementById('deDue').value,status:'offen',playerRef:t.playerRef,quelle:'Weekly'});
+  saveLocal(); closeModal(); toast('Entscheid dokumentiert'+(tt?' und Aufgabe erstellt':'')); render();
+}
+
+function vTasks(){
+  const groups=[['offen','Offen'],['in_arbeit','In Arbeit'],['erledigt','Erledigt']];
+  let h='<div class="grid g3">'+groups.map(([k,l])=>{
+    const items=DB.tasks.filter(t=>t.status===k);
+    return '<div class="kcol"><h4>'+l+' <span>'+items.length+'</span></h4>'+items.map(t=>{
+      const late=k!=='erledigt'&&daysUntil(t.faellig)<0;
+      return '<div class="kcard"><div class="nm">'+esc(t.titel)+'</div><div class="meta">'+t.wer+' · fällig '+t.faellig+(late?' · <span style="color:var(--red)">überfällig</span>':'')+'</div><div class="meta">'+t.quelle+(t.playerRef?' · <a class="gold" style="cursor:pointer" onclick="goPlayer(\''+t.playerRef+'\')">'+esc(nameOf(t.playerRef))+'</a>':'')+'</div><div class="row mt8">'+(k!=='erledigt'?'<button class="btn sm ghost" onclick="taskDone(\''+t.id+'\')">Erledigt</button>':'')+'</div></div>'}).join('')+'</div>'}).join('')+'</div>';
+  h+='<p class="mut small mt16">Aufgaben entstehen aus Weekly-Entscheiden, Scouting-Beobachtungen und Vertragsfristen und bleiben mit dem Spieler-Dossier verknüpft.</p>';
+  return h;
+}
+function taskDone(id){const t=DB.tasks.find(x=>x.id===id);t.status='erledigt';saveLocal();toast('Aufgabe erledigt: '+t.titel);render()}
+
+function vTransfers(){
+  let h='<div class="card"><h3>Vertragsübersicht</h3><table><tr><th>Spieler</th><th>Typ</th><th>Von</th><th>Bis</th><th>Restlaufzeit</th><th>Status</th></tr>';
+  h+=DB.vertraege.map(v=>{
+    const d=v.bis.match(/^\d{4}/)?daysUntil(v.bis):null;
+    const cls=v.status==='läuft'?'green':v.status.includes('Ablauf')?'red':'amber';
+    return '<tr class="clickable" onclick="goPlayer(\''+v.ref+'\')"><td style="font-weight:700">'+esc(v.spieler)+'</td><td class="mut">'+v.typ+'</td><td class="mut">'+v.von+'</td><td>'+v.bis+'</td><td>'+(d!==null?fmtRest(v.bis):'—')+'</td><td><span class="badge '+cls+'">'+v.status+'</span></td></tr>'}).join('');
+  h+='</table></div>';
+  h+='<div class="grid g2 mt16"><div class="card"><h3>Automatische Fristen</h3><div class="listrow"><span class="dot" style="background:var(--red)"></span><div style="flex:1"><b>12 Monate vor Ablauf:</b> Erinnerung an Verantwortliche + GL</div></div><div class="listrow"><span class="dot" style="background:var(--amber)"></span><div style="flex:1">Konfigurierbare Intervalle (z.B. 6 / 3 / 1 Monat) mit Eskalation</div></div><div class="listrow"><span class="dot" style="background:var(--green)"></span><div style="flex:1">Laufen serverseitig, auch wenn niemand eingeloggt ist</div></div><p class="mut small mt8"><span class="badge gold">MVP+</span> Benachrichtigungen per E-Mail, Push geplant.</p></div>';
+  h+='<div class="card"><h3>Transferaktivitäten</h3><p class="mut small">Verhandlungsstände, Klubkontakte, Gesprächsnotizen und Dokumente folgen in Phase 4 mit dem Berater als Fachverantwortlichem. <span class="badge gold">geplant</span></p></div></div>';
+  return h;
+}
+
+function vDevelopment(){
+  let h='<div class="testbanner" style="margin-bottom:16px">ⓘ Detailbeurteilungen, Videos und Fortschrittsdokumentation bleiben in der bestehenden <b>PDA (Player Development App)</b>. Der Hub verlinkt und zeigt Zusammenfassungen, ohne die PDA zu ersetzen.</div>';
+  h+='<div class="grid g2">'+DB.players.map(p=>{
+    const amp=p.ampel==='gruen'?['var(--green)','on track']:p.ampel==='gelb'?['var(--amber)','Beobachten']:['var(--red)','Gespräch nötig'];
+    return '<div class="card" style="cursor:pointer" onclick="goPlayer(\''+p.id+'\')"><div class="row"><div class="avatar">'+p.initials+'</div><div style="flex:1"><div style="font-weight:700">'+p.name+'</div><div class="mut small">'+p.pos+' · '+p.kat+'</div></div><span class="badge" style="color:'+amp[0]+';border-color:'+amp[0]+'">'+amp[1]+'</span></div><div class="mt16">'+spark(p.dev)+'</div><div class="mut small mt8">'+p.ziele[0]+'</div></div>'}).join('')+'</div>';
+  h+='<p class="mut small mt16">Ampel-Logik: grün = Entwicklung im Plan, gelb = Abklärung, rot = Gespräch und Entscheid nötig. Kein automatischer Ausschluss von Spielern.</p>';
+  return h;
+}
+
+/* ================= Router ================= */
+function toggleMenu(){document.querySelector('.sidebar').classList.toggle('open');document.getElementById('scrim').classList.toggle('open')}
+function go(view){state.view=view;state.playerId=null;render()}
+function goPlayer(id){state.view='player';state.playerId=id;state.profTab='uebersicht';render();window.scrollTo(0,0)}
+function render(){
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.view===state.view||(state.view==='player'&&a.dataset.view===(DB.players.find(p=>p.id===state.playerId)?'portfolio':'scouting'))));
+  document.getElementById('viewTitle').innerHTML=(state.view==='player'?(DB.players.find(p=>p.id===state.playerId)?'Spieler<em>profil</em>':'Scouting<em>-Dossier</em>'):TITLES[state.view].replace(/ (Meeting|&amp;)/,' <em>$1</em>'));
+  document.getElementById('crumb').textContent='TYFP Management Hub · '+TITLES[state.view];
+  const open=DB.tasks.filter(t=>t.status!=='erledigt').length;
+  document.getElementById('navTaskCount').textContent=open;
+  const top=document.getElementById('topActions');
+  top.innerHTML=state.view==='player'?'<button class="btn sm ghost" onclick="history.back||go(\'scouting\');go(DB.players.find(p=>p.id===state.playerId)?\'portfolio\':\'scouting\')">← Zurück</button>':'';
+  const v=document.getElementById('view');
+  if(state.view==='dashboard')v.innerHTML=vDashboard();
+  else if(state.view==='portfolio')v.innerHTML=vPortfolio();
+  else if(state.view==='player')v.innerHTML=vPlayer(state.playerId);
+  else if(state.view==='scouting')v.innerHTML=vScouting();
+  else if(state.view==='pipeline')v.innerHTML=vPipeline();
+  else if(state.view==='weekly')v.innerHTML=vWeekly();
+  else if(state.view==='tasks')v.innerHTML=vTasks();
+  else if(state.view==='transfers')v.innerHTML=vTransfers();
+  else if(state.view==='development')v.innerHTML=vDevelopment();
+}
+document.querySelectorAll('#nav a').forEach(a=>a.addEventListener('click',()=>{go(a.dataset.view);document.querySelector('.sidebar').classList.remove('open');document.getElementById('scrim').classList.remove('open')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+render();
+</script>
+<script>
+/* ===== V0.5 Erweiterungen (Weekly, Scouting-Filter, Transfer, Marketing, Organisation, Reporting, Rollenansicht) ===== */
+(function(){
+const MONO='font-family:var(--mono)';
+/* ---------- Zusatzdaten ---------- */
+DB.weekly.blocks=[
+ {no:1,titel:'Check-in & Follow-up',min:10,lead:'LF'},
+ {no:2,titel:'Player & Coach Development',min:30,lead:'NB'},
+ {no:3,titel:'Transfer & Contract Management',min:20,lead:'LF/RL'},
+ {no:4,titel:'Scouting & Recruitment',min:15,lead:'NB/LF'},
+ {no:5,titel:'Marketing & Kommunikation',min:15,lead:'EA/LF'},
+ {no:6,titel:'Business & Organisation',min:10,lead:'LF'},
+ {no:7,titel:'Weekly Planning & Actions',min:20,lead:'Alle'}];
+DB.weekly.date='2027-01-04';
+DB.transfers=[
+ {ref:'p4',klub:'FC Vorbild (fiktiv)',stand:'Vertragsgespräch noch nicht terminiert',next:'Klubgespräch ansetzen',lead:'RL',frist:'2027-01-15'},
+ {ref:'p2',klub:'SC Musterthal (fiktiv)',stand:'Erneuerung Beratervertrag offen',next:'Gespräch mit Eltern und Spieler',lead:'RL',frist:'2027-02-01'},
+ {ref:'p1',klub:'FC Beispielstadt (fiktiv)',stand:'Anfrage Nachwuchsabteilung eingegangen',next:'Gesprächsnotiz erfassen, Interesse prüfen',lead:'LF',frist:'2027-01-25'}];
+DB.suchprofile=[
+ {titel:'Schneller Aussenstürmer',kat:'U-15',pos:['LA','RA'],krit:'Tempo, 1:1, Tiefenläufe'},
+ {titel:'Spielstarker Innenverteidiger',kat:'U-15',pos:['IV'],krit:'Spieleröffnung, Antizipation'}];
+DB.marketing=[
+ {id:'m1',titel:'Spielerporträt Noah Keller (Social Media)',typ:'Social Media',wer:'EA',termin:'2027-01-12',st:1,ref:'p1'},
+ {id:'m2',titel:'Eltern-Newsletter Winterpause',typ:'Newsletter',wer:'EA',termin:'2027-01-20',st:0,ref:null},
+ {id:'m3',titel:'Scouting-Flyer FE-14 für Vereine',typ:'Print',wer:'NB',termin:'2027-02-05',st:0,ref:null},
+ {id:'m4',titel:'Jahresrückblick 2026 (Beitrag)',typ:'Social Media',wer:'EA',termin:'2026-12-18',st:3,ref:null}];
+DB.abw=[
+ {id:'v1',wer:'R. Lang (fiktiv)',von:'2026-12-28',bis:'2027-01-05',art:'Ferien'},
+ {id:'v2',wer:'N. Berger (fiktiv)',von:'2027-02-15',bis:'2027-02-26',art:'Ferien'},
+ {id:'v3',wer:'A. Meier (fiktiv)',von:'2027-02-01',bis:'2027-02-05',art:'Ferien',status:'beantragt'}];
+const Q={s1:'Q3',s2:'Q1',s3:'Q2',s4:'Q1',s5:'Q1',s6:'Q4'};
+DB.scouting.forEach(s=>{if(!s.quartal)s.quartal=Q[s.id]||'Q1'});
+const MSTAT=['Idee','In Arbeit','Freigabe Luca','Veröffentlicht'];
+const TEAM=['Luca F.','Eric A.','N. Berger (fiktiv)','R. Lang (fiktiv)','A. Meier (fiktiv)','B. Studer (fiktiv)','C. Vogel (fiktiv)','D. Hofer (fiktiv)','E. Zingg (fiktiv)'];
+/* Weekly-Traktanden neu zuordnen (Blöcke aus Lucas V0.3-Sitzungsablauf) */
+const SEED_T=[
+ {id:'t5',block:2,titel:'Noah Keller: Entwicklungsziele Q1',dauer:10,verantwortlich:'N. Berger (fiktiv)',playerRef:'p1',typ:'Development',beschluss:'',status:'offen',unterlagen:'Ampel grün. Ziele für Q1 aktualisieren, Verknüpfung zur PDA prüfen.'},
+ {id:'t6',block:5,titel:'Content-Plan Januar: Beiträge zur Freigabe',dauer:10,verantwortlich:'Eric A.',playerRef:null,typ:'Marketing',beschluss:'',status:'offen',unterlagen:'Zwei Beiträge warten auf die Freigabe der Geschäftsleitung.'},
+ {id:'t7',block:6,titel:'Ferienplanung Q1 und Abwesenheiten',dauer:5,verantwortlich:'Luca F.',playerRef:null,typ:'Organisation',beschluss:'',status:'offen',unterlagen:'Abwesenheiten Februar prüfen, Vertretungen festlegen.'}];
+const BLK={t1:4,t2:3,t3:2,t4:4}, DUR={t1:8,t4:7};
+DB.weekly.traktanden.forEach(t=>{if(!t.block){t.block=BLK[t.id]||4;if(DUR[t.id])t.dauer=DUR[t.id]}});
+SEED_T.forEach(s=>{if(!DB.weekly.traktanden.some(t=>t.id===s.id))DB.weekly.traktanden.push(s)});
+[{id:'a6',titel:'Suchprofil «Aussenstürmer U-15» finalisieren',wer:'C. Vogel (fiktiv)',faellig:'2027-01-08',status:'offen',playerRef:null,quelle:'Weekly'},
+ {id:'a7',titel:'Vorlage Beratervertrag rechtlich prüfen',wer:'R. Lang (fiktiv)',faellig:'2027-01-10',status:'in_arbeit',playerRef:null,quelle:'Weekly'}]
+ .forEach(s=>{if(!DB.tasks.some(t=>t.id===s.id))DB.tasks.push(s)});
+function renumber(){const order=DB.weekly.blocks.map(b=>b.no);DB.weekly.traktanden.sort((a,b)=>order.indexOf(a.block)-order.indexOf(b.block));DB.weekly.traktanden.forEach((t,i)=>t.no=i+1)}
+renumber();
+/* ---------- Speichern ---------- */
+const KEY='tyfpDemo5';
+window.saveLocal=function(){try{localStorage.setItem(KEY,JSON.stringify({tasks:DB.tasks,scouting:DB.scouting,traktanden:DB.weekly.traktanden,marketing:DB.marketing,abw:DB.abw}))}catch(e){}};
+(function(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){if(d.marketing)DB.marketing=d.marketing;if(d.abw)DB.abw=d.abw;renumber()}}catch(e){}})();
+function dl(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800)}
+const hm=m=>(14+Math.floor(m/60))+':'+String(m%60).padStart(2,'0');
+const dfmt=d=>{const p=String(d).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:esc(d)};
+const nameX=id=>id?nameOf(id):'—';
+/* ---------- Weekly ---------- */
+window.toggleBlock=function(n){state.wkClosed=state.wkClosed||{};state.wkClosed[n]=!state.wkClosed[n];render()};
+window.jumpBlock=function(n){state.wkClosed=state.wkClosed||{};state.wkClosed[n]=false;render();const el=document.getElementById('blk'+n);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})};
+window.vWeekly=function(){
+  const w=DB.weekly;let t0=0;
+  const total=w.traktanden.length,done=w.traktanden.filter(t=>t.beschluss).length;
+  let h='<div class="card"><div class="wkhead"><div><div class="wkdate">'+esc(w.datum)+'</div><div class="mut small">'+esc(w.ort)+'</div><div class="mut small">'+w.teilnehmer.map(esc).join(' · ')+'</div></div><div class="wkact"><button class="btn sm" onclick="openNewTrak()">+ Traktandum</button><button class="btn sm ghost" onclick="exportProtokoll()">Protokoll (.md)</button></div></div>'
+   +'<div class="wkprog"><div class="hbar"><i style="width:'+(total?Math.round(done/total*100):0)+'%"></i></div><span class="small" style="'+MONO+'">'+done+' / '+total+' Entscheide</span></div></div>';
+  h+='<div class="chips">'+w.blocks.map(b=>'<a onclick="jumpBlock('+b.no+')">0'+b.no+'</a>').join('')+'</div>';
+  w.blocks.forEach(b=>{
+    const start=t0;t0+=b.min;
+    const items=w.traktanden.filter(t=>t.block===b.no);
+    const used=items.reduce((s,t)=>s+t.dauer,0);
+    const closed=state.wkClosed&&state.wkClosed[b.no];
+    h+='<div class="blk" id="blk'+b.no+'"><div class="blkh" onclick="toggleBlock('+b.no+')"><span class="tm">'+hm(start)+'–'+hm(start+b.min)+'</span><span class="bt">0'+b.no+' '+esc(b.titel)+'</span><span class="bl">'+esc(b.lead)+'</span><span class="bc">'+(closed?'+':'−')+'</span></div>';
+    if(!closed){
+      h+='<div class="blkb"><div class="bud"><div class="hbar"><i style="width:'+Math.min(100,Math.round(used/b.min*100))+'%;'+(used>b.min?'background:var(--red)':'')+'"></i></div><span class="small mut" style="'+MONO+'">'+used+' von '+b.min+' Min geplant'+(used>b.min?' · überbucht':'')+'</span></div>';
+      if(b.no===1){
+        const carried=DB.tasks.filter(t=>t.quelle==='Weekly'&&!t.neu&&t.status!=='erledigt');
+        h+='<div class="sub">Pendenzen aus der letzten Sitzung <span class="badge gold">Beispiel</span></div>'+(carried.length?carried.map(t=>'<div class="pend"><div style="flex:1"><div>'+esc(t.titel)+'</div><div class="mut small">'+esc(t.wer)+' · fällig '+dfmt(t.faellig)+(daysUntil(t.faellig)<0?' · <span style="color:var(--red)">überfällig</span>':'')+'</div></div><button class="btn sm ghost" onclick="taskDone(\''+t.id+'\')">Erledigt</button></div>').join(''):'<p class="mut small">Keine offenen Pendenzen.</p>');
+      }
+      items.forEach(t=>{
+        const ref=t.playerRef?byId(t.playerRef):null;
+        h+='<div class="tr2"><div class="tr2b"><div class="t">'+esc(t.titel)+'</div><div class="meta">'+esc(t.verantwortlich)+' · '+t.dauer+' Min'+(ref?' · <a class="gold" style="cursor:pointer" onclick="goPlayer(\''+t.playerRef+'\')">Dossier: '+esc(ref.name)+' →</a>':'')+'</div><div class="small mt8">'+esc(t.unterlagen)+'</div>'
+         +(t.beschluss?'<div class="dec"><b class="gold">Entscheid:</b> '+esc(t.beschluss)+'</div>':'')+'</div>'
+         +'<div class="tr2a"><button class="btn sm'+(t.beschluss?' ghost':'')+'" onclick="openDecision(\''+t.id+'\')">'+(t.beschluss?'Entscheid ändern':'Entscheid erfassen')+'</button></div></div>';
+      });
+      if(!items.length&&b.no!==1&&b.no!==7)h+='<p class="mut small">Kein Traktandum geplant.</p>';
+      if(b.no===7){
+        const nt=DB.tasks.filter(t=>t.neu);
+        h+='<div class="sub">Neue Aufgaben aus dieser Sitzung</div>'+(nt.length?nt.map(t=>'<div class="pend"><div style="flex:1"><div>'+esc(t.titel)+'</div><div class="mut small">'+esc(t.wer)+' · fällig '+dfmt(t.faellig)+(t.playerRef?' · '+esc(nameOf(t.playerRef)):'')+'</div></div><span class="badge '+(t.status==='erledigt'?'green':'gold')+'">'+(t.status==='erledigt'?'erledigt':'neu')+'</span></div>').join(''):'<p class="mut small">Noch keine. Aufgaben entstehen automatisch, wenn bei einem Entscheid eine Folgeaufgabe erfasst wird.</p>')
+         +'<p class="mut small mt8">Offene Pendenzen werden ins nächste Weekly (Montag, 11. Januar 2027) übernommen. <span class="badge gold">Demo</span></p>';
+      }
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  return h;
+};
+window.openDecision=function(tid){
+  const t=DB.weekly.traktanden.find(x=>x.id===tid);
+  openModal('<button class="x" onclick="closeModal()">✕</button><h2>Entscheid · Traktandum '+t.no+'</h2><p class="mut small mb16">'+esc(t.titel)+'</p>'
+   +'<label>Entscheid</label><textarea id="deText" rows="3" placeholder="Was wurde entschieden?">'+esc(t.beschluss||'')+'</textarea>'
+   +'<label>Aufgabe aus Entscheid erstellen</label><input id="deTask" placeholder="Folgeaufgabe (Titel)">'
+   +'<div class="grid g2"><div><label>Verantwortlich</label><select id="deWer">'+TEAM.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div><div><label>Frist</label><input type="date" id="deDue" value="2027-01-18"></div></div>'
+   +'<div class="row mt16"><button class="btn" onclick="saveDecision(\''+tid+'\')">Speichern</button><button class="btn ghost" onclick="closeModal()">Abbrechen</button></div>');
+};
+window.saveDecision=function(tid){
+  const t=DB.weekly.traktanden.find(x=>x.id===tid);
+  const txt=document.getElementById('deText').value.trim();
+  if(!txt){toast('Bitte den Entscheid eintragen.');return}
+  t.beschluss=txt;
+  const tt=document.getElementById('deTask').value.trim();
+  if(tt)DB.tasks.unshift({id:'a'+Date.now(),titel:tt,wer:document.getElementById('deWer').value,faellig:document.getElementById('deDue').value,status:'offen',playerRef:t.playerRef,quelle:'Weekly',neu:true});
+  saveLocal();closeModal();toast('Entscheid dokumentiert'+(tt?' und Aufgabe erstellt':''));render();
+};
+window.openNewTrak=function(){
+  const pl=[...DB.players,...DB.scouting].map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('');
+  openModal('<button class="x" onclick="closeModal()">✕</button><h2>Neues Traktandum</h2>'
+   +'<label>Titel</label><input id="ntTitel" placeholder="z.B. Vertrag Noah Keller">'
+   +'<div class="grid g2"><div><label>Block</label><select id="ntBlock">'+DB.weekly.blocks.map(b=>'<option value="'+b.no+'">0'+b.no+' '+esc(b.titel)+'</option>').join('')+'</select></div><div><label>Dauer (Min)</label><input type="number" id="ntDauer" value="5" min="1" max="60"></div></div>'
+   +'<div class="grid g2"><div><label>Verantwortlich</label><select id="ntWer">'+TEAM.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div><div><label>Spieler / Kandidat (optional)</label><select id="ntRef"><option value="">—</option>'+pl+'</select></div></div>'
+   +'<label>Unterlagen / Notiz</label><textarea id="ntNote" rows="2"></textarea>'
+   +'<div class="row mt16"><button class="btn" onclick="saveNewTrak()">Hinzufügen</button><button class="btn ghost" onclick="closeModal()">Abbrechen</button></div>');
+};
+window.saveNewTrak=function(){
+  const titel=document.getElementById('ntTitel').value.trim(),dauer=parseInt(document.getElementById('ntDauer').value,10);
+  if(!titel){toast('Bitte einen Titel eintragen.');return}
+  if(!(dauer>0&&dauer<=60)){toast('Dauer: 1 bis 60 Minuten.');return}
+  DB.weekly.traktanden.push({id:'t'+Date.now(),block:parseInt(document.getElementById('ntBlock').value,10),titel,dauer,verantwortlich:document.getElementById('ntWer').value,playerRef:document.getElementById('ntRef').value||null,typ:'Neu',beschluss:'',status:'offen',unterlagen:document.getElementById('ntNote').value.trim()||'Neu erfasst.'});
+  renumber();saveLocal();closeModal();toast('Traktandum hinzugefügt');render();
+};
+window.exportProtokoll=function(){
+  const w=DB.weekly;let t0=0;const L=['# Weekly-Protokoll (Demo, fiktive Daten)','',w.datum,'Teilnehmer: '+w.teilnehmer.join(', '),''];
+  w.blocks.forEach(b=>{L.push('## '+hm(t0)+' · 0'+b.no+' '+b.titel+' ('+b.lead+')');t0+=b.min;w.traktanden.filter(t=>t.block===b.no).forEach(t=>{L.push('- '+t.titel+' ['+t.verantwortlich+', '+t.dauer+' Min]');L.push('  Entscheid: '+(t.beschluss||'offen'))});L.push('')});
+  L.push('## Neue Aufgaben');const nt=DB.tasks.filter(t=>t.neu);if(!nt.length)L.push('- keine');nt.forEach(t=>L.push('- '+t.titel+' · '+t.wer+' · bis '+t.faellig));
+  dl('TYFP_Weekly_Protokoll_Demo.md',L.join('\n'),'text/markdown');toast('Protokoll exportiert');
+};
+/* ---------- Scouting mit Filtern und Suchprofilen ---------- */
+state.sf=state.sf||{q:'',pos:'',reg:'',prio:'',scout:'',kat:'alle'};
+const uniq=a=>[...new Set(a)].sort();
+function sel(id,label,opts,cur){return '<select id="'+id+'" onchange="scoutFilter()" aria-label="'+label+'"><option value="">'+label+'</option>'+opts.map(o=>'<option'+(o===cur?' selected':'')+'>'+esc(o)+'</option>').join('')+'</select>'}
+window.scoutFilter=function(){
+  const g=id=>{const e=document.getElementById(id);return e?e.value:''};
+  const f=state.sf={q:g('sfQ').toLowerCase().trim(),pos:g('sfPos'),reg:g('sfReg'),prio:g('sfPrio'),scout:g('sfScout'),kat:g('sfKat')||'alle'};
+  let n=0;document.querySelectorAll('#scTbl tr[data-n]').forEach(r=>{const d=r.dataset;const ok=(f.kat==='alle'||d.kat===f.kat)&&(!f.pos||d.pos===f.pos)&&(!f.reg||d.reg===f.reg)&&(!f.prio||d.prio===f.prio)&&(!f.scout||d.scout===f.scout)&&(!f.q||(d.n+' '+d.club).toLowerCase().includes(f.q));r.hidden=!ok;if(ok)n++});
+  const c=document.getElementById('sfCount');if(c)c.textContent=n+' Kandidaten';
+  const e=document.getElementById('sfEmpty');if(e)e.hidden=n>0;
+};
+window.sfReset=function(){state.sf={q:'',pos:'',reg:'',prio:'',scout:'',kat:'alle'};render()};
+window.vScouting=function(){
+  const S=DB.scouting,f=state.sf;
+  let h='<div class="card"><div class="filters"><input id="sfQ" placeholder="Name oder Klub suchen" value="'+esc(f.q)+'" oninput="scoutFilter()" aria-label="Suche">'
+   +'<select id="sfKat" onchange="scoutFilter()" aria-label="Kategorie"><option value="alle">Alle Kategorien</option><option value="FE-14"'+(f.kat==='FE-14'?' selected':'')+'>FE-14 · angebotsorientiert</option><option value="U-15"'+(f.kat==='U-15'?' selected':'')+'>U-15 · bedarfsorientiert</option></select>'
+   +sel('sfPos','Position',uniq(S.map(s=>s.pos)),f.pos)+sel('sfReg','Region',uniq(S.map(s=>s.region)),f.reg)+sel('sfPrio','Priorität',['A','B','C'],f.prio)+sel('sfScout','Scout',uniq(S.map(s=>s.scout)),f.scout)
+   +'</div><div class="row mt16" style="justify-content:space-between;flex-wrap:wrap;gap:10px"><div class="row"><span class="pill" id="sfCount"></span><button class="btn sm ghost" onclick="sfReset()">Filter zurücksetzen</button></div><button class="btn" onclick="openObservation(null)">+ Beobachtung erfassen</button></div></div>';
+  h+='<div class="card mt16"><h3>Scouting-Datenbank</h3><div class="scroll"><table id="scTbl" style="min-width:760px"><tr><th></th><th>Name</th><th>Pos</th><th>Klub</th><th>Kat</th><th>Region</th><th>Stufe</th><th>Sicht.</th><th>Scout</th></tr>';
+  h+=S.map(s=>{const st=STAGES.find(([k])=>k===s.stage)[1];
+    return '<tr class="clickable" data-n="'+esc(s.name)+'" data-club="'+esc(s.club)+'" data-kat="'+s.kat+'" data-pos="'+s.pos+'" data-reg="'+esc(s.region)+'" data-prio="'+s.prio+'" data-scout="'+esc(s.scout)+'" onclick="goPlayer(\''+s.id+'\')"><td><span class="prio '+s.prio+'">'+s.prio+'</span></td><td style="font-weight:700">'+esc(s.name)+'</td><td>'+s.pos+'</td><td class="mut">'+esc(s.club)+'</td><td>'+s.kat+'</td><td class="mut">'+esc(s.region)+'</td><td><span class="badge gold">'+st+'</span></td><td>'+s.sichtungen+'</td><td class="mut small">'+esc(s.scout)+'</td></tr>'}).join('');
+  h+='</table></div><p id="sfEmpty" class="mut small mt16" hidden>Keine Treffer. Filter anpassen oder zurücksetzen.</p></div>';
+  h+='<div class="card mt16"><h3>Suchprofile (bedarfsorientiert, U-15) <span class="badge gold">Demo</span></h3>'+DB.suchprofile.map(sp=>{
+    const m=S.filter(s=>s.kat===sp.kat&&sp.pos.includes(s.pos));
+    return '<div class="listrow"><div style="flex:1"><div style="font-weight:700">'+esc(sp.titel)+'</div><div class="mut small">'+sp.kat+' · '+sp.pos.join('/')+' · '+esc(sp.krit)+'</div></div>'+(m.length?m.map(s=>'<span class="badge gold" style="cursor:pointer" onclick="goPlayer(\''+s.id+'\')">'+esc(s.name)+'</span>').join(' '):'<span class="badge">kein Treffer</span>')+'</div>'}).join('')
+   +'<p class="mut small mt8">Treffer ergeben sich automatisch aus Kategorie und Position der Kandidaten in der Datenbank.</p></div>';
+  return h;
+};
+/* ---------- Transfer & Verträge ---------- */
+function shiftMonths(d,n){const [y0,m0,d0]=d.split('-').map(Number);let m=m0-1-n,y=y0;while(m<0){m+=12;y--}const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return y+'-'+String(m+1).padStart(2,'0')+'-'+String(Math.min(d0,last)).padStart(2,'0')}
+window.vTransfers=function(){
+  let h='<div class="card"><h3>Vertragsübersicht</h3><div class="scroll"><table style="min-width:640px"><tr><th>Spieler</th><th>Typ</th><th>Von</th><th>Bis</th><th>Rest</th><th>Status</th></tr>';
+  h+=DB.vertraege.map(v=>{const dated=/^\d{4}/.test(v.bis);const d=dated?daysUntil(v.bis):null;const cls=v.status==='läuft'?'green':v.status.includes('Ablauf')?'red':'amber';
+    return '<tr class="clickable" onclick="goPlayer(\''+v.ref+'\')"><td style="font-weight:700">'+esc(v.spieler)+'</td><td class="mut">'+esc(v.typ)+'</td><td class="mut">'+dfmt(v.von)+'</td><td>'+dfmt(v.bis)+'</td><td>'+(d!==null?fmtRest(v.bis):'—')+'</td><td><span class="badge '+cls+'">'+esc(v.status)+'</span></td></tr>'}).join('');
+  h+='</table></div></div>';
+  h+='<div class="card mt16"><h3>Alarm-Zeitleiste <span class="badge gold">Demo</span></h3>'+DB.vertraege.filter(v=>/^\d{4}/.test(v.bis)).map(v=>
+    '<div class="alm"><div class="an">'+esc(v.spieler)+'<div class="mut small">Vertragsende '+dfmt(v.bis)+'</div></div><div class="ac">'+[12,6,3,1].map(n=>{const dt=shiftMonths(v.bis,n);const passed=daysUntil(dt)<=0;return '<span class="achip '+(passed?'p':'')+'"><b>'+n+' Mt.</b>'+(passed?'ausgelöst':dfmt(dt))+'</span>'}).join('')+'</div></div>').join('')
+   +'<p class="mut small mt16">Die Erinnerung 12 Monate vor Ablauf ist gesetzt. Weitere Stufen und Eskalationen sind konfigurierbar. Im Produktivbetrieb laufen sie serverseitig, auch wenn niemand eingeloggt ist.</p></div>';
+  h+='<div class="card mt16"><h3>Transferaktivitäten <span class="badge gold">Demo</span></h3><div class="scroll"><table style="min-width:640px"><tr><th>Spieler</th><th>Klub</th><th>Stand</th><th>Nächster Schritt</th><th>Lead</th><th>Frist</th></tr>'
+   +DB.transfers.map(x=>'<tr class="clickable" onclick="goPlayer(\''+x.ref+'\')"><td style="font-weight:700">'+esc(nameOf(x.ref))+'</td><td class="mut">'+esc(x.klub)+'</td><td>'+esc(x.stand)+'</td><td class="mut">'+esc(x.next)+'</td><td>'+x.lead+'</td><td>'+dfmt(x.frist)+'</td></tr>').join('')
+   +'</table></div><p class="mut small mt16">Verhandlungsstände, Gesprächsnotizen und Dokumente folgen mit dem Berater als Fachverantwortlichem (Phase 4).</p></div>';
+  return h;
+};
+/* ---------- Marketing ---------- */
+window.mktNext=function(id){const m=DB.marketing.find(x=>x.id===id);if(m.st<3){m.st++;saveLocal();toast(m.titel+': '+MSTAT[m.st]);render()}};
+window.vMarketing=function(){
+  let h='<div class="card"><h3>Aktivitäten &amp; Freigaben <span class="badge gold">Demo</span></h3><div class="scroll"><table style="min-width:680px"><tr><th>Aktivität</th><th>Typ</th><th>Lead</th><th>Termin</th><th>Status</th><th></th></tr>'
+   +DB.marketing.map(m=>'<tr><td style="font-weight:700">'+esc(m.titel)+(m.ref?'<div class="small"><a class="gold" style="cursor:pointer" onclick="goPlayer(\''+m.ref+'\')">Dossier: '+esc(nameOf(m.ref))+' →</a></div>':'')+'</td><td class="mut">'+esc(m.typ)+'</td><td>'+m.wer+'</td><td>'+dfmt(m.termin)+'</td><td><span class="badge '+(m.st===3?'green':m.st===2?'amber':'gold')+'">'+MSTAT[m.st]+'</span></td><td>'+(m.st<3?'<button class="btn sm ghost" onclick="mktNext(\''+m.id+'\')">'+(m.st===1?'Zur Freigabe':m.st===2?'Freigeben':'Starten')+'</button>':'')+'</td></tr>').join('')
+   +'</table></div><p class="mut small mt16">Ablauf: Idee, In Arbeit, Freigabe Luca, Veröffentlicht. Beiträge zu Spielern bleiben mit dem Dossier verknüpft. Assets und Dokumente folgen im MVP.</p></div>';
+  return h;
+};
+/* ---------- Organisation ---------- */
+window.abwAdd=function(){
+  const wer=document.getElementById('abWer').value,von=document.getElementById('abVon').value,bis=document.getElementById('abBis').value,art=document.getElementById('abArt').value;
+  if(!von||!bis){toast('Bitte von und bis eintragen.');return}
+  if(bis<von){toast('Das Ende liegt vor dem Beginn.');return}
+  DB.abw.push({id:'v'+Date.now(),wer,von,bis,art});saveLocal();toast('Abwesenheit erfasst');render();
+};
+window.abwDel=function(id){DB.abw=DB.abw.filter(x=>x.id!==id);saveLocal();render()};
+window.vOrg=function(){
+  const wd=DB.weekly.date;
+  const R=['GL','Projekt','Video','Berater','Scouts'];
+  const M=[['Dashboard','LLLLL'],['Weekly','SSLLL'],['Spielerportfolio','SSLLL'],['Verträge / Transfer','SL–S–'],['Scouting','SLLLS'],['Development','SLS––'],['Marketing','SSL––'],['Personaldaten','S––––']];
+  const c=x=>x==='S'?'<span class="badge gold">schreiben</span>':x==='L'?'<span class="badge">lesen</span>':'<span class="mut">–</span>';
+  let h='<div class="grid g2"><div class="card"><h3>Team &amp; Zuständigkeiten</h3>'+[['Luca F.','Geschäftsleitung','Strategie, Budget, Freigabe'],['Eric A.','Projektleitung','Hub, Konzept, Marketing'],['N. Berger (fiktiv)','Videoanalyst','Development, Video, Leistungsdaten'],['R. Lang (fiktiv)','Lizenzierter Berater (Spieleragent)','Verträge, Transfers'],['A. Meier (fiktiv)','Scout','Innerschweiz'],['B. Studer (fiktiv)','Scout','Ostschweiz'],['C. Vogel (fiktiv)','Scout','Westschweiz'],['D. Hofer (fiktiv)','Scout','Zürich/Winterthur'],['E. Zingg (fiktiv)','Scout','Zürich/Winterthur, offene Regionen']].map(x=>'<div class="listrow"><div class="avatar">'+x[0].split(' ').filter(w=>/^[A-Z]/.test(w)).map(w=>w[0]).join('').toUpperCase()+'</div><div style="flex:1"><div style="font-weight:700">'+x[0]+'</div><div class="mut small">'+x[1]+' · '+x[2]+'</div></div></div>').join('')+'</div>';
+  h+='<div class="card"><h3>Ferien &amp; Abwesenheiten</h3>'+DB.abw.slice().sort((a,b)=>a.von.localeCompare(b.von)).map(a=>'<div class="listrow"><div style="flex:1"><div>'+esc(a.wer)+' · '+esc(a.art)+'</div><div class="mut small">'+dfmt(a.von)+' bis '+dfmt(a.bis)+'</div></div>'+(a.von<=wd&&a.bis>=wd?'<span class="badge red">Weekly 4.1.</span>':'')+'<button class="btn sm ghost" onclick="abwDel(\''+a.id+'\')" aria-label="Löschen">✕</button></div>').join('')
+   +'<div class="filters mt16"><select id="abWer">'+TEAM.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><select id="abArt"><option>Ferien</option><option>Abwesend</option><option>Weiterbildung</option></select><input type="date" id="abVon" aria-label="von"><input type="date" id="abBis" aria-label="bis"></div><div class="mt8"><button class="btn sm" onclick="abwAdd()">Erfassen</button></div></div></div>';
+  h+='<div class="card mt16"><h3>Rollen und Zugriff (Entwurf) <span class="badge gold">zur Freigabe</span></h3><div class="scroll"><table style="min-width:640px"><tr><th></th>'+R.map(r=>'<th>'+r+'</th>').join('')+'</tr>'+M.map(m=>'<tr><td style="font-weight:700">'+m[0]+'</td>'+m[1].split('').map(c).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')
+   +'</table></div><p class="mut small mt16">Vorschlag zur Diskussion. Die verbindliche Rollen- und Berechtigungsmatrix legen Luca und die Fachpersonen fest. Personaldaten sind besonders geschützt.</p></div>';
+  return h;
+};
+/* ---------- Reporting ---------- */
+function hb(rows,max,fmt){max=max||Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>'<div class="hb"><span>'+esc(r[0])+'</span><div><i style="width:'+Math.max(r[1]?4:0,Math.round(r[1]/max*100))+'%;'+(r[2]?'background:'+r[2]:'')+'"></i></div><b>'+(fmt?fmt(r[1]):r[1])+'</b></div>').join('')}
+window.resetDemo=function(){if(confirm('Alle Änderungen in dieser Demo zurücksetzen?')){try{localStorage.removeItem(KEY);localStorage.removeItem('tyfpDemo')}catch(e){}location.reload()}};
+window.exportDemo=function(){dl('TYFP_Demo_Daten.json',JSON.stringify({tasks:DB.tasks,scouting:DB.scouting,traktanden:DB.weekly.traktanden,marketing:DB.marketing,abwesenheiten:DB.abw},null,2),'application/json');toast('Daten exportiert')};
+window.vReporting=function(){
+  const S=DB.scouting,P=DB.players,T=DB.tasks;
+  const funnel=STAGES.map(([k,l])=>[l,S.filter(s=>s.stage===k).length]);
+  const prio=['A','B','C'].map(p=>['Priorität '+p,S.filter(s=>s.prio===p).length,p==='A'?'var(--gold)':p==='B'?'#8a6c2a':'#444']);
+  const qs=['Q1','Q2','Q3','Q4'].map(q=>[q,S.filter(s=>s.quartal===q).length+P.filter(p=>p.bio.quartal===q).length]);
+  const scouts=uniq(S.map(s=>s.scout)).map(n=>[n,S.filter(s=>s.scout===n).reduce((a,s)=>a+s.sichtungen,0)]);
+  const open=T.filter(t=>t.status!=='erledigt'),late=open.filter(t=>daysUntil(t.faellig)<0);
+  const tstat=[['Offen',T.filter(t=>t.status==='offen').length],['In Arbeit',T.filter(t=>t.status==='in_arbeit').length],['Erledigt',T.filter(t=>t.status==='erledigt').length],['Überfällig',late.length,'var(--red)']];
+  const years={};DB.vertraege.filter(v=>/^\d{4}/.test(v.bis)).forEach(v=>{const y=v.bis.slice(0,4);years[y]=(years[y]||0)+1});
+  const vy=Object.keys(years).sort().map(y=>['Ablauf '+y,years[y]]);
+  const obsTotal=S.reduce((a,s)=>a+s.sichtungen,0);
+  let h='<div class="grid g4"><div class="card kpi"><div class="num">'+S.length+'</div><div class="lbl">Kandidaten</div></div><div class="card kpi"><div class="num">'+obsTotal+'</div><div class="lbl">Sichtungen total</div></div><div class="card kpi"><div class="num">'+open.length+'</div><div class="lbl">Offene Aufgaben</div></div><div class="card kpi"><div class="num">'+late.length+'</div><div class="lbl">Überfällig</div></div></div>';
+  h+='<div class="grid g2 mt16"><div class="card"><h3>Scouting-Funnel</h3>'+hb(funnel)+'<p class="mut small mt8">Definition: Anzahl Kandidaten je aktueller Prozessstufe.</p></div>'
+   +'<div class="card"><h3>Verteilung der Prioritäten</h3>'+hb(prio)+'<p class="mut small mt8">Definition: A High Potential, B Potential, C Monitoring. Gezählt wird die aktuelle Einstufung.</p></div></div>';
+  h+='<div class="grid g2 mt16"><div class="card"><h3>Sichtungen je Scout</h3>'+hb(scouts)+'<p class="mut small mt8">Definition: Summe aller erfassten Sichtungen der Kandidaten eines Scouts.</p></div>'
+   +'<div class="card"><h3>Geburtsquartale (Portfolio + Scouting)</h3>'+hb(qs)+'<p class="mut small mt8">Definition: Geburtsquartal laut Dossier. Eine Häufung in Q1 deutet auf den Relative Age Effect hin. Nur zur Einordnung, nicht zur Selektion.</p></div></div>';
+  h+='<div class="grid g2 mt16"><div class="card"><h3>Aufgaben</h3>'+hb(tstat)+'<p class="mut small mt8">Definition: überfällig = nicht erledigt und Frist vor dem 6.12.2026 (Demo-Stichtag).</p></div>'
+   +'<div class="card"><h3>Vertragsabläufe</h3>'+hb(vy)+'<p class="mut small mt8">Definition: Anzahl Verträge nach Jahr des Vertragsendes.</p></div></div>';
+  h+='<div class="card mt16"><h3>Demo-Daten</h3><div class="row" style="flex-wrap:wrap"><button class="btn sm ghost" onclick="exportDemo()">Daten exportieren (JSON)</button><button class="btn sm ghost" onclick="resetDemo()">Demo zurücksetzen</button></div><p class="mut small mt8">Alle Zahlen stammen aus den fiktiven Testdaten dieser Demo. Änderungen bleiben nur in diesem Browser.</p></div>';
+  return h;
+};
+/* ---------- Navigation, Router, Rollenansicht ---------- */
+Object.assign(TITLES,{reporting:'Reporting',marketing:'Marketing',org:'Organisation'});
+state.role=state.role||'GL';
+window.setRole=function(r){state.role=r;render()};
+const nav=document.getElementById('nav');
+function addNav(afterView,view,ic,label){const a=document.createElement('a');a.dataset.view=view;a.innerHTML='<span class="ic">'+ic+'</span>'+label;const ref=nav.querySelector('[data-view="'+afterView+'"]');ref.after(a);a.addEventListener('click',()=>{go(view);document.querySelector('.sidebar').classList.remove('open');document.getElementById('scrim').classList.remove('open')})}
+addNav('tasks','reporting','▤','Reporting');addNav('transfers','marketing','✦','Marketing');addNav('marketing','org','⚙','Organisation');
+const HIDE={Scouting:['Vertragsabläufe','Vertragsthemen'],Transfer:['Scouting-Pipeline','Scouting-Kandidaten'],Development:['Vertragsabläufe','Vertragsthemen','Scouting-Pipeline']};
+window.render=function(){
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.view===state.view||(state.view==='player'&&a.dataset.view===(DB.players.find(p=>p.id===state.playerId)?'portfolio':'scouting'))));
+  document.getElementById('viewTitle').innerHTML=(state.view==='player'?(DB.players.find(p=>p.id===state.playerId)?'Spieler<em>profil</em>':'Scouting<em>-Dossier</em>'):TITLES[state.view].replace(/ (Meeting|&amp;)/,' <em>$1</em>'));
+  document.getElementById('crumb').textContent='TYFP Management Hub · '+TITLES[state.view];
+  document.getElementById('navTaskCount').textContent=DB.tasks.filter(t=>t.status!=='erledigt').length;
+  const top=document.getElementById('topActions');
+  if(state.view==='player')top.innerHTML='<button class="btn sm ghost" onclick="go(DB.players.find(p=>p.id===state.playerId)?\'portfolio\':\'scouting\')">← Zurück</button>';
+  else if(state.view==='dashboard')top.innerHTML='<select class="rolesel" onchange="setRole(this.value)" aria-label="Rollenansicht">'+[['GL','Ansicht: Geschäftsleitung'],['Scouting','Ansicht: Scout'],['Transfer','Ansicht: Berater'],['Development','Ansicht: Videoanalyst']].map(r=>'<option value="'+r[0]+'"'+(state.role===r[0]?' selected':'')+'>'+r[1]+'</option>').join('')+'</select>';
+  else top.innerHTML='';
+  const v=document.getElementById('view');const m={dashboard:vDashboard,portfolio:vPortfolio,scouting:vScouting,pipeline:vPipeline,weekly:vWeekly,tasks:vTasks,transfers:vTransfers,development:vDevelopment,reporting:vReporting,marketing:vMarketing,org:vOrg};
+  v.innerHTML=state.view==='player'?vPlayer(state.playerId):m[state.view]();
+  if(state.view==='dashboard'&&HIDE[state.role]){v.querySelectorAll('.card').forEach(c=>{const t=(c.querySelector('h3')||c.querySelector('.lbl')||{}).textContent||'';if(HIDE[state.role].some(k=>t.startsWith(k)))c.style.display='none'})}
+  if(state.view==='scouting')scoutFilter();
+};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelector('.sidebar').classList.remove('open')});
+document.querySelector('.testbanner').innerHTML='ⓘ &nbsp;<b>Demo V0.5 · ausschliesslich fiktive Testdaten.</b>&nbsp; Keine echten Personendaten. Nicht produktiv implementierte Funktionen sind als «Demo» gekennzeichnet.';
+render();
+})();
+
+</script>
+<script>
+/* ===== Scouting nach TYFP-Scoutingkonzept (5.12.2026), Flipcharts, SFV/BASPO ===== */
+(function(){
+const esc2=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+/* Prozessstufen laut Konzept: Sichtung, Identifikation, Watchlist, Potenzialanalyse, Selektion */
+STAGES[1]=['beobachtung','Identifikation'];
+DB.kriterien=['Aussergewöhnliches Potenzial','Besondere Qualitäten (USP)','Intrinsische Motivation','Entwicklungsbereitschaft','TYFP-Fit (Identifikation)','Profifussballperspektive (sportlich und wirtschaftlich)'];
+/* Regionen laut Konzept */
+const RM={'Zentralschweiz':'Innerschweiz','Mittelland':'Zürich/Winterthur','Nordwestschweiz':'Zuständigkeit offen'};
+DB.scouting.forEach(s=>{if(RM[s.region])s.region=RM[s.region];if(s.id==='s2')s.region='Westschweiz';if(!s.tips)s.tips={t:4,i:4,p:4}});
+DB.players.forEach(p=>{if(RM[p.region])p.region=RM[p.region]});
+const TIPS={s1:[4,5,4],s2:[4,3,3],s3:[3,3,4],s4:[5,4,5],s5:[3,4,3],s6:[5,5,4]};
+DB.scouting.forEach(s=>{const t=TIPS[s.id];if(t&&!s._tipsSeeded){s.tips={t:t[0],i:t[1],p:t[2]};s._tipsSeeded=1}});
+const REG=[['Innerschweiz','A. Meier (fiktiv)'],['Ostschweiz','B. Studer (fiktiv)'],['Westschweiz','C. Vogel (fiktiv)'],['Zürich/Winterthur','D. Hofer und E. Zingg (fiktiv), gemeinsame Abdeckung'],['Zuständigkeit offen','noch keine Zuständigkeit']];
+const RAE={Q1:['relativ älter','Leistung kann überschätzt sein.'],Q2:['eher älter','Leicht über dem Jahrgangsschnitt möglich.'],Q3:['eher jünger','Potenzial kann unterschätzt sein.'],Q4:['relativ jünger','Potenzial kann unterschätzt sein.']};
+function stars(n){return '★'.repeat(n)+'<span style="opacity:.25">'+'★'.repeat(5-n)+'</span>'}
+/* Beobachtungsbericht mit TIPs-Trainereinschätzung */
+window.openObservation=function(prefill){
+  const opts=DB.scouting.map(s=>'<option value="'+s.id+'"'+(s.id===prefill?' selected':'')+'>'+esc2(s.name)+' ('+esc2(s.club)+')</option>').join('');
+  const sc=n=>'<select id="'+n+'" style="width:80px"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select>';
+  const rows=DB.kriterien.map((k,i)=>'<div class="listrow"><div style="flex:1" class="small">'+k+'</div><select id="q'+i+'" style="width:80px"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div>').join('');
+  openModal('<button class="x" onclick="closeModal()">✕</button><h2>Beobachtungsbericht</h2><p class="mut small">PISTE: prognostisch, integrativ, systematisch, Trainer, Einschätzung</p>'
+   +'<label>Spieler</label><select id="obPlayer">'+opts+'</select>'
+   +'<div class="grid g2"><div><label>Datum</label><input type="date" id="obDate" value="2026-12-06"></div><div><label>Anlass</label><input id="obEvent" placeholder="z.B. FE-14 Meisterschaft"></div></div>'
+   +'<label>Quelle der Einschätzung</label><select id="obSrc"><option>Eigene Sichtung</option><option>Trainereinschätzung</option><option>Klubgespräch</option></select>'
+   +'<label>Sechs TYFP-Kriterien (1 bis 5)</label>'+rows
+   +'<label>Trainereinschätzung nach TIPs (1 bis 5)</label><div class="listrow"><div style="flex:1" class="small">Technik</div>'+sc('tipT')+'</div><div class="listrow"><div style="flex:1" class="small">(Spiel-)Intelligenz</div>'+sc('tipI')+'</div><div class="listrow"><div style="flex:1" class="small">Persönlichkeit</div>'+sc('tipP')+'</div><p class="mut small">Schnelligkeit wird laut Bio-Banding-Manual bewusst nicht bewertet, sie hängt stark vom Entwicklungsstand ab.</p>'
+   +'<label>Einschätzung (Text)</label><textarea id="obText" rows="3" placeholder="Stärken, USP, Umfeld, Trainereinschätzung …"></textarea>'
+   +'<label>Folgeaktion</label><select id="obFollow"><option value="">Keine</option><option value="watch">Auf Watchlist setzen</option><option value="task">Nachsichtung als Aufgabe erstellen</option></select>'
+   +'<div class="row mt16"><button class="btn" onclick="saveObservation()">Speichern</button><button class="btn ghost" onclick="closeModal()">Abbrechen</button></div>');
+};
+window.saveObservation=function(){
+  const sid=document.getElementById('obPlayer').value,s=DB.scouting.find(x=>x.id===sid);
+  s.sichtungen++;s.letzte=document.getElementById('obDate').value;
+  for(let i=0;i<6;i++)s.q[i]=parseInt(document.getElementById('q'+i).value);
+  s.tips={t:+document.getElementById('tipT').value,i:+document.getElementById('tipI').value,p:+document.getElementById('tipP').value};
+  const f=document.getElementById('obFollow').value;
+  if(f==='watch'&&['sichtung','beobachtung'].includes(s.stage))s.stage='watchlist';
+  if(f==='task')DB.tasks.unshift({id:'a'+Date.now(),titel:'Nachsichtung '+s.name+' ('+s.club+')',wer:s.scout,faellig:'2027-01-15',status:'offen',playerRef:s.id,quelle:'Scouting'});
+  saveLocal();closeModal();toast('Beobachtung gespeichert · Sichtung Nr. '+s.sichtungen+' für '+s.name);render();
+};
+/* Dossier-Erweiterungen */
+const origProfil=window.vScoutProfil;
+window.vScoutProfil=function(id){
+  let h=origProfil(id);const s=DB.scouting.find(x=>x.id===id);if(!s)return h;
+  const r=RAE[s.quartal]||['',''];
+  h+='<div class="grid g2 mt16"><div class="card"><h3>Trainereinschätzung (TIPs)</h3>'+[['Technik',s.tips.t],['(Spiel-)Intelligenz',s.tips.i],['Persönlichkeit',s.tips.p]].map(x=>'<div class="listrow"><div style="flex:1" class="small">'+x[0]+'</div><span class="star">'+stars(x[1])+'</span></div>').join('')
+   +'<p class="mut small mt16">Einschätzung der Trainer als Fachurteil, nicht als automatischer Score.</p></div>'
+   +'<div class="card"><h3>Einordnung: Alter</h3><div class="listrow"><div style="flex:1" class="small">Geburtsquartal</div><b>'+s.quartal+' · '+r[0]+'</b></div><p class="small mt8">'+r[1]+'</p><p class="mut small mt16">Relative-Age-Effekt: Das Geburtsquartal dient der Einordnung. Der biologische Entwicklungsstand wird laut Konzept als Korrekturfaktor berücksichtigt. Keine Selektion aus einer Momentaufnahme.</p></div></div>';
+  h+='<div class="card mt16"><h3>Beurteilungsraster FE13 bis U-15 <span class="badge gold">SFV-Selektionsmatrix</span></h3><div class="scroll"><table style="min-width:520px"><tr><th>Kriterium</th><th>Indikatoren</th><th>Richtgewicht</th></tr>'
+   +[['Aktuelle Leistung','Technik, Taktik und Spielintelligenz, Athletik, Mental','TIPs'],['Leistungstests','Spezifische Leistungstests','★'],['Leistungsentwicklung','Halbjahreseinschätzung nach TIPs','★★★'],['Umfeld','Familie, Schule','★★★★'],['Trainingsalter und Trainingsaufwand','Spielerbiographie','★★'],['Anthropometrie','Körpergrösse, Gewicht, Muskelbau','★'],['Biologischer Entwicklungsstand','RAE und BES (Mirwald)','★★★★★'],['Psychologische Faktoren','Lernbereitschaft, Ehrgeiz, Selbstbewusstsein, Resilienz','★★★']].map(x=>'<tr><td style="font-weight:700">'+x[0]+'</td><td class="mut">'+x[1]+'</td><td>'+x[2]+'</td></tr>').join('')
+   +'</table></div><p class="mut small mt16">Das Gewicht ist ein Richtwert der Methode für diese Stufe, kein Rechenfaktor. Scores unterstützen den Entscheid und entscheiden nicht automatisch. Körpermasse und Mirwald-Werte sind besonders schützenswerte Daten Minderjähriger und kommen erst nach gesonderter Datenschutzprüfung ins System.</p></div>';
+  return h;
+};
+/* Scouting-Seite: Regionen, Leitfragen */
+const origScouting=window.vScouting;
+window.vScouting=function(){
+  let h=origScouting();
+  h+='<div class="card mt16"><h3>Regionale Zuständigkeiten <span class="badge gold">Demo</span></h3>'+REG.map(rg=>{const n=DB.scouting.filter(s=>s.region===rg[0]).length;const sc=[...new Set(DB.scouting.filter(s=>s.region===rg[0]).map(s=>s.scout))];
+    return '<div class="listrow"><div style="flex:1"><div style="font-weight:700">'+rg[0]+'</div><div class="mut small">'+(rg[1]||'')+'</div></div><span class="badge'+(rg[0]==='Zuständigkeit offen'?' amber':'')+'">'+n+' Kandidaten</span></div>'}).join('')
+   +'<p class="mut small mt8">Regionen laut Scoutingkonzept. Die Scouts in der Demo sind fiktiv.</p></div>';
+  h+='<div class="card mt16"><h3>Leitfragen der Scouting-Strategie <span class="badge gold">Flipchart</span></h3>'+[['Ziel','Wie viele neue Spieler pro Jahr?','offen'],['Profil','Welche Spieler suchen wir?','sechs Kernkriterien liegen vor'],['Auftrag','Wer beobachtet was und wo?','Regionen teils offen'],['Ressourcen','Welchen personellen und finanziellen Aufwand betreiben wir?','offen'],['Erfolgskriterien','Woran messen wir unsere Erfolge (in Zukunft)?','offen']].map(x=>'<div class="listrow"><div style="width:110px" class="small mut">'+x[0]+'</div><div style="flex:1">'+x[1]+'</div><span class="badge'+(x[2]==='offen'?' amber':'')+'">'+x[2]+'</span></div>').join('')
+   +'<p class="mut small mt8">Solange Ziel und Erfolgskriterien offen sind, zeigt das Reporting Zahlen ohne Zielwert.</p></div>';
+  return h;
+};
+/* Pipeline: Prozessbeschreibung und Prioritäten */
+const origPipe=window.vPipeline;
+window.vPipeline=function(){
+  let h=origPipe();
+  h+='<div class="grid g2 mt16"><div class="card"><h3>Prozess laut Konzept</h3>'+[['Sichtung','Angebot oder Bedarf'],['Identifikation','USP und Potenzial, evtl. Vorgespräche'],['Watchlist','Mehrfachsichtung'],['Potenzialanalyse','Umfeld und Video'],['Selektion','Entscheid mit Begründung']].map((x,i)=>'<div class="listrow"><span class="gold" style="font-weight:800">0'+(i+1)+'</span><div style="flex:1"><b>'+x[0]+'</b></div><span class="mut small">'+x[1]+'</span></div>').join('')+'</div>'
+   +'<div class="card"><h3>Prioritäten</h3>'+[['A','High Potential','prioritär beobachten'],['B','Potential','regelmässig beobachten'],['C','Monitoring','periodisch neu beurteilen']].map(x=>'<div class="listrow"><span class="prio '+x[0]+'">'+x[0]+'</span><div style="flex:1"><b>'+x[1]+'</b></div><span class="mut small">'+x[2]+'</span></div>').join('')
+   +'<p class="mut small mt16">FE-14 angebotsorientiert: Wer fällt uns auf? U-15 bedarfsorientiert: Wen suchen wir gezielt? SFV-Prinzip: so lange wie möglich breit bleiben, so wenig wie möglich selektionieren.</p></div></div>';
+  return h;
+};
+render();
+})();
+
+</script>
+<script>
+(function(){
+const dfmt=d=>{const p=String(d).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:esc(d)};const QUOTA=25;const TEAM=['Luca F.','Eric A.','N. Berger (fiktiv)','R. Lang (fiktiv)','A. Meier (fiktiv)','B. Studer (fiktiv)','C. Vogel (fiktiv)','D. Hofer (fiktiv)','E. Zingg (fiktiv)'];
+DB.abw.forEach(a=>{if(!a.status)a.status='genehmigt'});
+function wdays(v,b){let n=0,d=new Date(v+'T12:00:00'),e=new Date(b+'T12:00:00');while(d<=e){const w=d.getDay();if(w>0&&w<6)n++;d.setDate(d.getDate()+1)}return n}
+window.vacDays=wdays;
+window.abwAdd=function(){
+  const wer=document.getElementById('abWer').value,von=document.getElementById('abVon').value,bis=document.getElementById('abBis').value,art=document.getElementById('abArt').value;
+  if(!von||!bis){toast('Bitte von und bis eintragen.');return}
+  if(bis<von){toast('Das Ende liegt vor dem Beginn.');return}
+  const n=wdays(von,bis);
+  if(art==='Ferien'){const used=DB.abw.filter(a=>a.wer===wer&&a.art==='Ferien'&&a.status!=='abgelehnt').reduce((s,a)=>s+wdays(a.von,a.bis),0);
+    if(used+n>QUOTA){toast('Kontingent überschritten: '+used+' von '+QUOTA+' Tagen belegt, Antrag hat '+n+'.');return}}
+  DB.abw.push({id:'v'+Date.now(),wer,von,bis,art,status:(wer==='Luca F.'?'genehmigt':'beantragt')});
+  saveLocal();toast(wer==='Luca F.'?'Eintrag erfasst':'Antrag an Luca gesendet (Demo)');render();
+};
+window.abwDec=function(id,ok){
+  if(state.role!=='GL'){toast('Genehmigung nur in der Ansicht Geschäftsleitung (Luca).');return}
+  const a=DB.abw.find(x=>x.id===id);if(!a)return;a.status=ok?'genehmigt':'abgelehnt';saveLocal();toast(a.wer+': '+a.status);render();
+};
+const ST={beantragt:['amber','Beantragt'],genehmigt:['green','Genehmigt'],abgelehnt:['red','Abgelehnt']};
+const orig=window.vOrg;
+window.vOrg=function(){
+  const h=orig();
+  const i=h.indexOf('<div class="card"><h3>Ferien'),j=h.indexOf('<div class="card mt16"><h3>Rollen');
+  if(i<0||j<0)return h;
+  const wd=DB.weekly.date;
+  const kont='<div class="card"><h3>Ferienkontingent <span class="badge gold">Demo</span></h3>'+TEAM.map(w=>{
+    const ok=DB.abw.filter(a=>a.wer===w&&a.art==='Ferien'&&a.status==='genehmigt').reduce((s,a)=>s+wdays(a.von,a.bis),0);
+    const op=DB.abw.filter(a=>a.wer===w&&a.art==='Ferien'&&a.status==='beantragt').reduce((s,a)=>s+wdays(a.von,a.bis),0);
+    return '<div class="hb"><span>'+esc(w)+'</span><div><i style="width:'+Math.min(100,Math.round(ok/QUOTA*100))+'%"></i></div><b>'+ok+(op?' +'+op:'')+' / '+QUOTA+'</b></div>'}).join('')
+   +'<p class="mut small mt16">Arbeitstage, Mo bis Fr. Kontingent von '+QUOTA+' Tagen ist ein erfundener Richtwert. «+n» sind beantragte Tage. Feiertage sind nicht berücksichtigt.</p></div>';
+  const list=DB.abw.slice().sort((a,b)=>a.von.localeCompare(b.von)).map(a=>{
+    const s=ST[a.status]||ST.genehmigt;const conf=a.status!=='abgelehnt'&&a.von<=wd&&a.bis>=wd;
+    const act=a.status==='beantragt'?'<button class="btn sm" onclick="abwDec(\''+a.id+'\',true)"'+(state.role!=='GL'?' style="opacity:.45"':'')+'>Genehmigen</button><button class="btn sm ghost" onclick="abwDec(\''+a.id+'\',false)"'+(state.role!=='GL'?' style="opacity:.45"':'')+'>Ablehnen</button>':'';
+    return '<div class="listrow" style="flex-wrap:wrap"><div style="flex:1;min-width:180px"><div>'+esc(a.wer)+' · '+esc(a.art)+'</div><div class="mut small">'+dfmt(a.von)+' bis '+dfmt(a.bis)+' · '+wdays(a.von,a.bis)+' Arbeitstage</div></div>'
+     +(conf?'<span class="badge red">Weekly 4.1.</span>':'')+'<span class="badge '+s[0]+'">'+s[1]+'</span>'+act
+     +'<button class="btn sm ghost" onclick="abwDel(\''+a.id+'\')" aria-label="Löschen">✕</button></div>'}).join('');
+  const form='<div class="filters mt16"><select id="abWer" aria-label="Person">'+TEAM.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select><select id="abArt" aria-label="Art"><option>Ferien</option><option>Abwesend</option><option>Weiterbildung</option></select><input type="date" id="abVon" aria-label="von"><input type="date" id="abBis" aria-label="bis"></div><div class="mt8"><button class="btn sm" onclick="abwAdd()">Antrag erfassen</button></div>';
+  const req='<div class="card mt16"><h3>Ferien &amp; Abwesenheiten <span class="badge gold">Genehmigung durch Luca</span></h3>'+list+form
+   +'<p class="mut small mt16">Ablauf: Antrag erfassen, Luca genehmigt oder lehnt ab. Genehmigen ist nur in der Ansicht Geschäftsleitung möglich. Eigene Einträge von Luca gelten sofort. Es werden nur Zeiträume geführt, keine Personalakten, Gründe oder Gesundheitsdaten. Echte Daten brauchen vorher Datenschutzprüfung und eine freigegebene Berechtigung (siehe Rollenmatrix).</p></div>';
+  return h.slice(0,i)+kont+'</div>'+req+h.slice(j);
+};
+render();
+})();
+</script>
+<script>
+(function(){
+const TODAY='2026-12-06';
+const dfmt=d=>{const p=String(d).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:esc(d)};
+const shift=(d,n)=>{const [y0,m0,d0]=d.split('-').map(Number);let m=m0-1-n,y=y0;while(m<0){m+=12;y--}const last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return y+'-'+String(m+1).padStart(2,'0')+'-'+String(Math.min(d0,last)).padStart(2,'0')};
+const dated=d=>/^\d{4}/.test(d);
+const stCls=s=>s==='läuft'?'green':(s||'').includes('Ablauf')?'red':'amber';
+/* ---- Daten: Beratervertrag (TYFP-Spieler) und Spielervertrag (Spieler-Verein) ---- */
+DB.vertraege.forEach(v=>{if(!v.art)v.art=(v.typ||'').indexOf('Berater')===0?'berater':'spieler'});
+const BX={p1:{prov:'5 %',eltern:'unterschrieben'},p2:{prov:'5 %',eltern:'Erneuerung ausstehend'},p3:{prov:'4 %',eltern:'unterschrieben'},p4:{prov:'5 %',eltern:'unterschrieben'},s6:{prov:'offen',eltern:'ausstehend'}};
+DB.vertraege.forEach(v=>{const x=BX[v.ref];if(x&&v.art==='berater'){v.prov=x.prov;v.eltern=x.eltern}});
+const w=DB.vertraege.find(v=>v.ref==='p4'&&v.art==='berater');if(w){w.bis='2028-07-31';w.status='läuft'}
+const SV=[['p1','Noah Keller','FC Beispielstadt','2025-07-01','2028-06-30'],['p2','Leandro Brunner','SC Musterthal','2024-07-01','2027-06-30'],['p3','Milan Stocker','FC Exempel','2025-07-01','2029-06-30'],['p4','Timo Wenger','FC Vorbild','2023-08-01','2027-08-31']];
+SV.forEach(a=>{if(!DB.vertraege.some(v=>v.ref===a[0]&&v.art==='spieler')){const d=daysUntil(a[4]);DB.vertraege.push({spieler:a[1],ref:a[0],art:'spieler',typ:'Spielervertrag',verein:a[2],von:a[3],bis:a[4],status:d>365?'läuft':'Ablauf < 12 Monate'})}
+  const p=DB.players.find(x=>x.id===a[0]);if(p)p.vertragBis=a[4]});
+/* ---- Daten: Videoanalyse ---- */
+DB.video=[
+ {id:'c1',ref:'p1',titel:'FC Beispielstadt U16 gegen Muster, 2. Halbzeit',url:'https://example.com/video/keller-u16-spiel',art:'link',quelle:'Vereinsvideo',analyst:'N. Berger (fiktiv)',datum:'2026-11-20',notes:[
+  {id:'n1',ts:'03:12',text:'Raumöffnung nach Ballgewinn, zwei Optionen gescannt.',analyst:'N. Berger (fiktiv)',datum:'2026-11-20'},
+  {id:'n2',ts:'17:45',text:'Fuss beim Abschluss zu früh geöffnet, Körperhaltung ansprechen.',analyst:'N. Berger (fiktiv)',datum:'2026-11-21'}]},
+ {id:'c2',ref:'p1',titel:'Trainingssequenz Pressing 4 gegen 4',url:'',art:'datei',quelle:'Datei (Upload geplant)',analyst:'N. Berger (fiktiv)',datum:'2026-11-28',notes:[]},
+ {id:'c3',ref:'p2',titel:'SC Musterthal U15, Spielausschnitte Tore',url:'https://example.com/video/brunner-tore',art:'link',quelle:'Vereinsvideo',analyst:'N. Berger (fiktiv)',datum:'2026-11-12',notes:[
+  {id:'n3',ts:'01:40',text:'Laufweg in die Tiefe, Timing vor dem Pass sehr gut.',analyst:'N. Berger (fiktiv)',datum:'2026-11-12'}]},
+ {id:'c4',ref:'s6',titel:'FC Beispiel FE-14, Turnier Halbfinal',url:'https://example.com/video/baumann-turnier',art:'link',quelle:'Scout-Video',analyst:'N. Berger (fiktiv)',datum:'2026-12-04',notes:[
+  {id:'n4',ts:'08:05',text:'Spielintelligenz auffällig: Tempo des Spiels selbst gesteuert.',analyst:'N. Berger (fiktiv)',datum:'2026-12-04'}]}];
+const KEY6='tyfpDemo6video';
+try{const d=JSON.parse(localStorage.getItem(KEY6));if(d&&d.length)DB.video=d}catch(e){}
+const sv=window.saveLocal;
+window.saveLocal=function(){if(sv)sv();try{localStorage.setItem(KEY6,JSON.stringify(DB.video))}catch(e){}};
+const rd=window.resetDemo;
+window.resetDemo=function(){try{localStorage.removeItem(KEY6)}catch(e){}if(rd)rd()};
+const safeUrl=u=>/^https?:\/\//i.test(u)?u.replace(/"/g,'%22').replace(/'/g,'%27').replace(/</g,'%3C'):'';
+const sec=t=>{const p=t.split(':').map(Number);return p[0]*60+p[1]};
+/* ---- Videoanalyse-Block ---- */
+window.vidAdd=function(ref){
+  const t=document.getElementById('vcT').value.trim(),u=document.getElementById('vcU').value.trim();
+  if(!t){toast('Bitte einen Titel eintragen.');return}
+  if(u&&!safeUrl(u)){toast('Der Link muss mit https:// beginnen.');return}
+  const an=document.getElementById('vcA').value;
+  DB.video.push({id:'c'+Date.now(),ref,titel:t,url:u,art:u?'link':'datei',quelle:u?'Link':'Datei (Upload geplant)',analyst:an,datum:TODAY,notes:[]});
+  saveLocal();toast('Clip erfasst');render();
+};
+window.vidNote=function(ref){
+  const c=DB.video.find(x=>x.id===document.getElementById('vnC').value);
+  const ts=document.getElementById('vnT').value.trim(),tx=document.getElementById('vnX').value.trim(),an=document.getElementById('vnA').value;
+  if(!c){toast('Bitte zuerst einen Clip erfassen.');return}
+  if(!/^\d{1,3}:[0-5]\d$/.test(ts)){toast('Zeitstempel im Format mm:ss, z. B. 12:30.');return}
+  if(!tx){toast('Bitte eine Notiz eintragen.');return}
+  c.notes.push({id:'n'+Date.now(),ts,text:tx,analyst:an,datum:TODAY});saveLocal();toast('Notiz gespeichert');render();
+};
+window.vidDel=function(cid,nid){const c=DB.video.find(x=>x.id===cid);if(!c)return;if(nid)c.notes=c.notes.filter(n=>n.id!==nid);else DB.video=DB.video.filter(x=>x.id!==cid);saveLocal();render()};
+const TEAM6=['N. Berger (fiktiv)','A. Meier (fiktiv)','B. Studer (fiktiv)','C. Vogel (fiktiv)','D. Hofer (fiktiv)','E. Zingg (fiktiv)','Eric A.','Luca F.'];
+function vidBlock(ref){
+  const cl=DB.video.filter(c=>c.ref===ref);
+  let h='<div class="card mt16"><h3>Videoanalyse <span class="badge gold">Demo</span></h3>';
+  h+=cl.length?cl.map(c=>{const u=c.url?safeUrl(c.url):'';
+    return '<div style="padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)"><div class="row" style="justify-content:space-between;gap:10px"><div style="flex:1;min-width:0"><div style="font-weight:700">'+esc(c.titel)+'</div><div class="mut small">'+esc(c.analyst)+' · '+dfmt(c.datum)+' · '+esc(c.quelle)+'</div>'+(u?'<div class="small" style="word-break:break-all"><a class="gold" href="'+u+'" target="_blank" rel="noopener noreferrer">'+esc(c.url)+'</a></div>':'')+'</div><span class="badge '+(c.art==='link'?'':'amber')+'">'+(c.art==='link'?'Link':'Datei')+'</span><button class="btn sm ghost" onclick="vidDel(\''+c.id+'\')" aria-label="Clip löschen">✕</button></div>'
+     +(c.notes.length?c.notes.slice().sort((a,b)=>sec(a.ts)-sec(b.ts)).map(n=>'<div class="listrow" style="align-items:flex-start;border:0;padding:6px 0 0 0"><b style="min-width:48px">'+esc(n.ts)+'</b><div style="flex:1">'+esc(n.text)+'<div class="mut small">'+esc(n.analyst)+' · '+dfmt(n.datum)+'</div></div><button class="btn sm ghost" onclick="vidDel(\''+c.id+'\',\''+n.id+'\')" aria-label="Notiz löschen">✕</button></div>').join(''):'<div class="mut small mt8">Noch keine Notizen.</div>')+'</div>'}).join(''):'<p class="mut">Noch kein Clip zu diesem Spieler.</p>';
+  h+='<div class="grid g2 mt16"><div><div class="mut small">Clip oder Link hinzufügen</div><div class="filters mt8"><input id="vcT" placeholder="Titel" aria-label="Titel"><input id="vcU" placeholder="Link (https://…), leer = Datei" aria-label="Link"><select id="vcA" aria-label="Analyst">'+TEAM6.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div><div class="mt8"><button class="btn sm" onclick="vidAdd(\''+ref+'\')">Clip erfassen</button></div></div>'
+   +'<div><div class="mut small">Notiz mit Zeitstempel</div><div class="filters mt8"><select id="vnC" aria-label="Clip">'+cl.map(c=>'<option value="'+c.id+'">'+esc(c.titel)+'</option>').join('')+'</select><input id="vnT" placeholder="mm:ss" aria-label="Zeitstempel" style="max-width:90px"><input id="vnX" placeholder="Notiz" aria-label="Notiz"><select id="vnA" aria-label="Analyst">'+TEAM6.map(x=>'<option>'+esc(x)+'</option>').join('')+'</select></div><div class="mt8"><button class="btn sm" onclick="vidNote(\''+ref+'\')">Notiz speichern</button></div></div></div>';
+  h+='<p class="mut small mt16">Der Hub speichert Links und Notizen, keine Videodateien. Videos Minderjähriger sind besonders schützenswert: nur Links auf geschützte Quellen, Zugriff nach Rollenmatrix. «Datei» ist in der Demo nur ein Platzhalter (Upload geplant).</p></div>';
+  return h;
+}
+/* ---- Vertragsblock im Dossier ---- */
+function contractBlock(ref){
+  const b=DB.vertraege.find(v=>v.ref===ref&&v.art==='berater'),s=DB.vertraege.find(v=>v.ref===ref&&v.art==='spieler');
+  const row=(a,c)=>'<tr><td class="mut">'+a+'</td><td>'+c+'</td></tr>';
+  const rest=v=>dated(v.bis)?fmtRest(v.bis):'';
+  let h='<div class="grid g2"><div class="card"><h3>Beratervertrag <span class="mut small" style="text-transform:none;letter-spacing:0">TYFP und Spieler</span></h3>'+(b?'<table>'+row('Laufzeit',dfmt(b.von)+' bis '+dfmt(b.bis))+row('Rest',rest(b)||'—')+row('Provision',esc(b.prov||'—')+' <span class="mut small">(fiktiv)</span>')+row('Eltern (minderjährig)','<span class="badge '+(b.eltern==='unterschrieben'?'green':'amber')+'">'+esc(b.eltern||'—')+'</span>')+row('Status','<span class="badge '+stCls(b.status)+'">'+esc(b.status)+'</span>')+'</table>':'<p class="mut">Kein Beratervertrag erfasst.</p>')+'</div>';
+  h+='<div class="card"><h3>Spielervertrag <span class="mut small" style="text-transform:none;letter-spacing:0">Spieler und Verein</span></h3>'+(s?'<table>'+row('Verein',esc(s.verein))+row('Laufzeit',dfmt(s.von)+' bis '+dfmt(s.bis))+row('Rest',rest(s)||'—')+row('Status','<span class="badge '+stCls(s.status)+'">'+esc(s.status)+'</span>')+'</table>':'<p class="mut">Kein Spielervertrag erfasst (Kandidat ohne Verein-Vertrag in der Demo).</p>')+'</div></div>';
+  h+='<div class="card mt16"><p class="mut small">Beide Verträge laufen getrennt und lösen eigene Erinnerungen aus (12, 6, 3 und 1 Monat vor Ablauf). Bei Minderjährigen unterschreiben die Eltern mit. Erinnerungen laufen im Produktivbetrieb serverseitig, auch wenn niemand eingeloggt ist. <span class="badge gold">geplant</span> Verträge Minderjähriger sind besonders schützenswert: Zugriff nur Geschäftsleitung und Berater (Entwurf der Rollenmatrix).</p></div>';
+  return h;
+}
+const vp=window.vPlayer||vPlayer;
+window.vPlayer=function(id){
+  let out=vp(id);const p=DB.players.find(x=>x.id===id);if(!p)return out;
+  out=out.replace('Vertrag & Historie</button>','Vertrag &amp; Historie</button><button class="'+(state.profTab==='video'?'active':'')+'" onclick="state.profTab=\'video\';render()">Videoanalyse</button>');
+  if(state.profTab==='vertrag'){const i=out.indexOf('<div class="card"><h3>Vertrag</h3>');if(i>=0)out=out.slice(0,i)+contractBlock(id)}
+  if(state.profTab==='video')out+=vidBlock(id);
+  return out;
+};
+const vs=window.vScoutProfil;
+window.vScoutProfil=function(id){let out=vs(id);if(DB.scouting.some(x=>x.id===id)){out+=contractBlockScout(id)+vidBlock(id)}return out};
+function contractBlockScout(id){const b=DB.vertraege.find(v=>v.ref===id&&v.art==='berater');return '<div class="card mt16"><h3>Verträge</h3><p class="mut small">Beratervertrag TYFP und Spieler: '+(b?esc(b.typ)+', Eltern: '+esc(b.eltern||'—'):'noch kein Entwurf')+'. Spielervertrag Spieler und Verein: in der Demo nicht erfasst. Beide laufen später getrennt, sobald der Spieler ins Portfolio wechselt.</p></div>'}
+/* ---- Vertragsübersicht ---- */
+const vt=window.vTransfers;
+window.vTransfers=function(){
+  const h=vt();const a=h.indexOf('<div class="card"><h3>Vertragsübersicht'),b=h.indexOf('<div class="card mt16"><h3>Alarm-Zeitleiste'),c=h.indexOf('<div class="card mt16"><h3>Transferaktivitäten');
+  if(a<0||b<0||c<0)return h;
+  const rest=v=>dated(v.bis)?fmtRest(v.bis):'—';
+  const B=DB.vertraege.filter(v=>v.art==='berater'),S=DB.vertraege.filter(v=>v.art==='spieler');
+  const t1='<div class="card"><h3>Beraterverträge <span class="mut small" style="text-transform:none;letter-spacing:0">TYFP und Spieler</span></h3><div class="scroll"><table style="min-width:700px"><tr><th>Spieler</th><th>Von</th><th>Bis</th><th>Rest</th><th>Provision</th><th>Eltern</th><th>Status</th></tr>'
+   +B.map(v=>'<tr class="clickable" onclick="goPlayer(\''+v.ref+'\')"><td style="font-weight:700">'+esc(v.spieler)+'</td><td class="mut">'+dfmt(v.von)+'</td><td>'+dfmt(v.bis)+'</td><td>'+rest(v)+'</td><td>'+esc(v.prov||'—')+'</td><td><span class="badge '+(v.eltern==='unterschrieben'?'green':'amber')+'">'+esc(v.eltern||'—')+'</span></td><td><span class="badge '+stCls(v.status)+'">'+esc(v.status)+'</span></td></tr>').join('')
+   +'</table></div></div>';
+  const t2='<div class="card mt16"><h3>Spielerverträge <span class="mut small" style="text-transform:none;letter-spacing:0">Spieler und Verein</span></h3><div class="scroll"><table style="min-width:620px"><tr><th>Spieler</th><th>Verein</th><th>Von</th><th>Bis</th><th>Rest</th><th>Status</th></tr>'
+   +S.map(v=>'<tr class="clickable" onclick="goPlayer(\''+v.ref+'\')"><td style="font-weight:700">'+esc(v.spieler)+'</td><td class="mut">'+esc(v.verein)+'</td><td class="mut">'+dfmt(v.von)+'</td><td>'+dfmt(v.bis)+'</td><td>'+rest(v)+'</td><td><span class="badge '+stCls(v.status)+'">'+esc(v.status)+'</span></td></tr>').join('')
+   +'</table></div><p class="mut small mt16">Der Spielervertrag liegt zwischen Spieler und Verein. TYFP sieht ihn nur ein und überwacht das Ablaufdatum.</p></div>';
+  const t3='<div class="card mt16"><h3>Alarm-Zeitleiste <span class="badge gold">Demo</span></h3>'+DB.vertraege.filter(v=>dated(v.bis)).slice().sort((x,y)=>x.bis.localeCompare(y.bis)).map(v=>
+    '<div class="alm"><div class="an">'+esc(v.spieler)+' <span class="badge">'+(v.art==='berater'?'Berater':'Spieler')+'</span><div class="mut small">Vertragsende '+dfmt(v.bis)+'</div></div><div class="ac">'+[12,6,3,1].map(n=>{const dt=shift(v.bis,n);const passed=daysUntil(dt)<=0;return '<span class="achip '+(passed?'p':'')+'"><b>'+n+' Mt.</b>'+(passed?'ausgelöst':dfmt(dt))+'</span>'}).join('')+'</div></div>').join('')
+   +'<p class="mut small mt16">Jeder Vertrag hat eigene Erinnerungen. Im Produktivbetrieb laufen sie serverseitig, auch wenn niemand eingeloggt ist.</p></div>';
+  return h.slice(0,a)+t1+t2+t3+h.slice(c);
+};
+const tt=document.querySelector('title');if(tt)tt.textContent='TYFP Management Hub · Demo V0.6';
+const tb=document.querySelector('.testbanner');if(tb)tb.innerHTML=tb.innerHTML.replace('V0.5','V0.6');
+render();
+})();
+</script>
+<script>
+(function(){
+const K7='tyfpDemo7log';const MSTAT=['Idee','In Arbeit','Freigabe Luca','Veröffentlicht'];
+DB.log=[];try{const d=JSON.parse(localStorage.getItem(K7));if(Array.isArray(d))DB.log=d}catch(e){}
+const ACT={GL:'Luca F. (Ansicht GL)',Scouting:'Scout (Ansicht)',Transfer:'R. Lang (Ansicht Berater)',Development:'N. Berger (Ansicht Video)'};
+const who=()=>ACT[state.role||'GL']||'GL';
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const pad=n=>String(n).padStart(2,'0');
+const stamp=()=>{const d=new Date();return pad(d.getDate())+'.'+pad(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function logC(bereich,obj,von,nach,grund,rueck){DB.log.unshift({ts:stamp(),wer:who(),bereich,obj,von,nach,grund:grund||'',rueck:!!rueck});DB.log=DB.log.slice(0,300);try{localStorage.setItem(K7,JSON.stringify(DB.log))}catch(e){}}
+const sv=window.saveLocal;window.saveLocal=function(){if(sv)sv()};
+const rd=window.resetDemo;window.resetDemo=function(){if(confirm('Alle Änderungen in dieser Demo zurücksetzen?')){try{localStorage.removeItem(K7)}catch(e){}try{localStorage.removeItem('tyfpDemo6video');localStorage.removeItem('tyfpDemo5');localStorage.removeItem('tyfpDemo')}catch(e){}location.reload()}};
+/* Marketing */
+window.mktNext=function(id){const m=DB.marketing.find(x=>x.id===id);if(!m||m.st>=3)return;const v=MSTAT[m.st];m.st++;logC('Marketing',m.titel,v,MSTAT[m.st]);saveLocal();toast(m.titel+': '+MSTAT[m.st]);render()};
+window.mktBack=function(id){const m=DB.marketing.find(x=>x.id===id);if(!m||m.st<=0)return;
+  if(m.st===3){openModal('<button class="x" onclick="closeModal()">✕</button><h2>Veröffentlicht zurücknehmen?</h2><p class="mb16">«'+E(m.titel)+'» geht zurück auf «'+MSTAT[2]+'». Das gilt als Rückruf: Der Beitrag muss gegebenenfalls auch auf dem Kanal entfernt oder angepasst werden.</p><div class="mut small">Grund (optional)</div><input id="mbG" placeholder="z. B. Korrektur nötig" style="width:100%;margin-top:6px"><div class="row mt16"><button class="btn" onclick="mktBackDo(\''+id+'\')">Ja, zurücksetzen</button><button class="btn ghost" onclick="closeModal()">Abbrechen</button></div>');return}
+  mktBackDo(id)};
+window.mktBackDo=function(id){const m=DB.marketing.find(x=>x.id===id);const g=document.getElementById('mbG');const grund=g?g.value.trim().slice(0,200):'';const v=MSTAT[m.st];m.st--;logC('Marketing',m.titel,v,MSTAT[m.st],grund,true);saveLocal();closeModal();toast(m.titel+': zurück auf '+MSTAT[m.st]);render()};
+/* Aufgaben */
+function tset(id,ns,rueck){const t=DB.tasks.find(x=>x.id===id);if(!t)return;const L={offen:'Offen',in_arbeit:'In Arbeit',erledigt:'Erledigt'};const v=t.status;t.status=ns;logC('Aufgabe',t.titel,L[v],L[ns],'',rueck);saveLocal();toast(t.titel+': '+L[ns]);render()}
+window.taskDone=id=>tset(id,'erledigt',false);window.taskStart=id=>tset(id,'in_arbeit',false);
+window.taskBack=id=>{const t=DB.tasks.find(x=>x.id===id);if(!t)return;tset(id,t.status==='erledigt'?'in_arbeit':'offen',true)};
+/* Pipeline */
+window.stageMove=function(id,dir){const s=DB.scouting.find(x=>x.id===id);const i=STAGES.findIndex(a=>a[0]===s.stage);const j=i+dir;if(j<0||j>=STAGES.length)return;logC('Pipeline',s.name,STAGES[i][1],STAGES[j][1],'',dir<0);s.stage=STAGES[j][0];saveLocal();toast(s.name+': '+STAGES[i][1]+' → '+STAGES[j][1]);render()};
+window.advanceStage=id=>stageMove(id,1);
+/* Vertrag: Eltern */
+window.elternSet=function(ref,val){const b=DB.vertraege.find(v=>v.ref===ref&&v.art==='berater');if(!b||b.eltern===val)return;logC('Vertrag',nameOf(ref)+' · Beratervertrag, Eltern',b.eltern||'—',val,'',val==='ausstehend');b.eltern=val;saveLocal();toast('Eltern: '+val);render()};
+/* Abwesenheit */
+const ad=window.abwDec;window.abwDec=function(id,ok){if(state.role!=='GL'){ad(id,ok);return}const a=DB.abw.find(x=>x.id===id);if(!a)return;const v=a.status;ad(id,ok);logC('Abwesenheit',a.wer+' · '+a.art+' '+dfmt7(a.von)+' bis '+dfmt7(a.bis),v,a.status)};
+window.abwReset=function(id){if(state.role!=='GL'){toast('Nur in der Ansicht Geschäftsleitung (Luca).');return}const a=DB.abw.find(x=>x.id===id);if(!a||a.status==='beantragt')return;const v=a.status;a.status='beantragt';logC('Abwesenheit',a.wer+' · '+a.art+' '+dfmt7(a.von)+' bis '+dfmt7(a.bis),v,'beantragt','',true);saveLocal();toast(a.wer+': zurück auf beantragt');render()};
+function dfmt7(d){const p=String(d).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:d}
+/* Verlauf-Ansicht */
+Object.assign(TITLES,{log:'Verlauf'});
+function vLog(){
+  const rows=DB.log;
+  let h='<div class="card"><h3>Änderungsverlauf <span class="badge gold">Demo</span></h3>';
+  if(!rows.length)h+='<p class="mut">Noch keine Statusänderungen. Jede Änderung (vor und zurück) erscheint hier mit Person, Zeit und von-nach.</p>';
+  else h+='<div class="scroll"><table style="min-width:640px"><tr><th>Wann</th><th>Wer</th><th>Bereich</th><th>Eintrag</th><th>Von → Nach</th></tr>'+rows.map(r=>'<tr><td class="mut">'+E(r.ts)+'</td><td>'+E(r.wer)+'</td><td class="mut">'+E(r.bereich)+'</td><td style="font-weight:700">'+E(r.obj)+(r.grund?'<div class="small mut">Grund: '+E(r.grund)+'</div>':'')+'</td><td>'+E(r.von)+' → <b>'+E(r.nach)+'</b>'+(r.rueck?' <span class="badge amber">zurück</span>':'')+'</td></tr>').join('')+'</table></div>';
+  h+='<p class="mut small mt16">Rückwärtsschritte sind überall möglich. Im Produktivbetrieb führt der Hub dieses Protokoll serverseitig mit echtem Benutzer und kann es nicht verändern.</p></div>';
+  return h;
+}
+const nav7=document.getElementById('nav');
+(function(){const a=document.createElement('a');a.dataset.view='log';a.innerHTML='<span class="ic">↺</span>Verlauf';nav7.querySelector('[data-view="org"]').after(a);a.addEventListener('click',()=>{go('log');document.querySelector('.sidebar').classList.remove('open');document.getElementById('scrim').classList.remove('open')})})();
+const r0=window.render;
+window.render=function(){
+  if(state.view==='log'){state.view='org';r0();state.view='log';
+    document.getElementById('view').innerHTML=vLog();document.getElementById('viewTitle').innerHTML='Ver<em>lauf</em>';document.getElementById('crumb').textContent='TYFP Management Hub · Verlauf';
+    document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.view==='log'));window.scrollTo(0,0);return}
+  r0();post();
+};
+function btn(t,fn,cls){return '<button class="btn sm ghost'+(cls?' '+cls:'')+'" onclick="'+fn+'">'+t+'</button> '}
+function post(){
+  const v=document.getElementById('view');
+  if(state.view==='marketing'){
+    const rows=[...v.querySelectorAll('table tr')].slice(1);
+    rows.forEach((tr,i)=>{const m=DB.marketing[i];if(!m||m.st<=0)return;const td=tr.lastElementChild;td.insertAdjacentHTML('afterbegin',btn('‹ Zurück','mktBack(\''+m.id+'\')')+(m.st<3?'':''))});
+    const p=v.querySelector('p.mut');if(p)p.insertAdjacentHTML('beforeend',' Jeder Schritt lässt sich mit «‹ Zurück» rückgängig machen; bei «Veröffentlicht» folgt eine Rückfrage. Alle Änderungen stehen im Verlauf.');
+  }
+  if(state.view==='tasks'){
+    [['offen'],['in_arbeit'],['erledigt']].forEach(([k],gi)=>{const col=v.querySelectorAll('.kcol')[gi];if(!col)return;const items=DB.tasks.filter(t=>t.status===k);col.querySelectorAll('.kcard').forEach((c,i)=>{const t=items[i];if(!t)return;const row=c.querySelector('.row.mt8');if(!row)return;
+      let h='';if(k==='offen')h=btn('Starten','taskStart(\''+t.id+'\')');else h=btn('‹ Zurück','taskBack(\''+t.id+'\')');
+      row.insertAdjacentHTML('afterbegin',h)})});
+  }
+  if(state.view==='pipeline'){
+    STAGES.forEach(([k],gi)=>{const col=v.querySelectorAll('.kcol')[gi];if(!col)return;const items=DB.scouting.filter(s=>s.stage===k);col.querySelectorAll('.kcard').forEach((c,i)=>{const s=items[i];if(!s)return;
+      c.insertAdjacentHTML('beforeend','<div class="row mt8" onclick="event.stopPropagation()" style="gap:6px">'+(gi>0?'<button class="btn sm ghost" aria-label="Eine Stufe zurück" onclick="event.stopPropagation();stageMove(\''+s.id+'\',-1)">‹</button>':'')+(gi<STAGES.length-1?'<button class="btn sm ghost" aria-label="Nächste Stufe" onclick="event.stopPropagation();stageMove(\''+s.id+'\',1)">›</button>':'')+'</div>')})});
+    const p=[...v.querySelectorAll('p.mut')].find(x=>x.textContent.includes('Stufenwechsel'));if(p)p.innerHTML='Karte öffnet das Scouting-Dossier. Stufenwechsel mit ‹ und › direkt auf der Karte, auch rückwärts. Drag &amp; Drop ist im MVP vorgesehen. <span class="badge gold">Demo</span>';
+  }
+  if(state.view==='player'&&!DB.players.find(p=>p.id===state.playerId)){
+    const b=[...v.querySelectorAll('button')].find(x=>(x.getAttribute('onclick')||'').startsWith('advanceStage'));
+    if(b){const s=DB.scouting.find(x=>x.id===state.playerId);if(s&&STAGES[0][0]!==s.stage)b.insertAdjacentHTML('beforebegin',btn('Eine Stufe zurück','stageMove(\''+s.id+'\',-1)'));b.textContent='Nächste Prozessstufe'}
+  }
+  if(state.view==='player'){
+    const tds=[...v.querySelectorAll('td.mut')].filter(x=>x.textContent==='Eltern (minderjährig)');
+    tds.forEach(td=>{const bv=DB.vertraege.find(x=>x.ref===state.playerId&&x.art==='berater');if(!bv)return;const c=td.nextElementSibling;
+      c.innerHTML+=' <select aria-label="Eltern-Status ändern" onchange="elternSet(\''+bv.ref+'\',this.value)" style="margin-left:6px">'+['ausstehend','unterschrieben','Erneuerung ausstehend'].map(o=>'<option'+(o===bv.eltern?' selected':'')+'>'+o+'</option>').join('')+'</select>'});
+  }
+  if(state.view==='org'){
+    v.querySelectorAll('.listrow').forEach(r=>{const bt=[...r.querySelectorAll('button')].find(x=>(x.getAttribute('onclick')||'').startsWith('abwDel'));if(!bt)return;const id=(bt.getAttribute('onclick').match(/'([^']+)'/)||[])[1];const a=DB.abw.find(x=>x.id===id);if(a&&a.status!=='beantragt')bt.insertAdjacentHTML('beforebegin',btn('‹ Zurücksetzen','abwReset(\''+id+'\')'))});
+  }
+}
+const tt=document.querySelector('title');if(tt)tt.textContent='TYFP Management Hub · Demo V1.0';
+const tb=document.querySelector('.testbanner');if(tb)tb.innerHTML=tb.innerHTML.replace('V0.6','V0.7');
+render();
+})();
+</script>
+<script>
+(function(){
+const pad2=n=>String(n).padStart(2,'0');
+function logC(bereich,obj,von,nach,grund){const d=new Date();DB.log=DB.log||[];DB.log.unshift({ts:pad2(d.getDate())+'.'+pad2(d.getMonth()+1)+'.'+d.getFullYear()+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()),wer:({GL:'Luca F. (Ansicht GL)',Scouting:'Scout (Ansicht)',Transfer:'R. Lang (Ansicht Berater)',Development:'N. Berger (Ansicht Video)',Admin:'Eric A. (Projektleitung)'})[state.role||'GL'],bereich,obj,von,nach,grund:grund||'',rueck:false});try{localStorage.setItem('tyfpDemo7log',JSON.stringify(DB.log.slice(0,300)))}catch(e){}}
+const D=d=>{const p=String(d||'').split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:esc(d||'—')};
+const dated=s=>/^\d{4}-\d{2}-\d{2}$/.test(s||'');
+const TODAY='2026-12-06';
+const ROLES={GL:'Geschäftsleitung',Admin:'Projektleitung',Transfer:'Berater (Agent)',Development:'Videoanalyst',Scouting:'Scout'};
+const SCOUT='A. Meier (fiktiv)';
+const ALL=['dashboard','weekly','tasks','portfolio','scouting','pipeline','development','transfers','marketing','reporting','org','log','search','rights','report','profile','capture'];
+const RV={GL:ALL,Admin:ALL,
+ Transfer:['dashboard','weekly','tasks','portfolio','transfers','search','rights','report','profile','log'],
+ Development:['dashboard','weekly','tasks','portfolio','development','pipeline','search','rights','profile'],
+ Scouting:['dashboard','tasks','scouting','pipeline','capture','search','rights']};
+const can=k=>{const r=state.role||'GL';return k==='contracts'?['GL','Admin','Transfer'].includes(r):k==='video'?['GL','Admin','Development'].includes(r):k==='capture'?['GL','Admin','Scouting'].includes(r):true};
+const allowed=v=>(RV[state.role||'GL']||ALL).includes(v);
+if(!state.role)state.role='GL';
+/* Rollen im Auswahlfeld: setRole wrappen */
+const sr0=window.setRole;window.setRole=function(r){state.role=r;if(!allowed(state.view)||(state.view==='player'&&!playerOk(state.playerId)))state.view='dashboard',state.playerId=null;render()};
+function playerOk(id){const isP=!!DB.players.find(p=>p.id===id);if((state.role||'GL')==='Scouting'){const s=DB.scouting.find(x=>x.id===id);return !isP&&!!s&&s.scout===SCOUT}return true}
+const go0=window.go;window.go=function(v){if(!allowed(v)){toast('Kein Zugriff in der Ansicht «'+ROLES[state.role]+'».');return}go0(v)};
+const gp0=window.goPlayer;window.goPlayer=function(id){if(!playerOk(id)){toast('Kein Zugriff: Spieler ausserhalb der eigenen Zuständigkeit.');return}gp0(id)};
+/* ---------- Navigation ---------- */
+const nav=document.getElementById('nav');
+function addNav(after,view,ic,label){const a=document.createElement('a');a.dataset.view=view;a.innerHTML='<span class="ic">'+ic+'</span>'+label;const ref=nav.querySelector('[data-view="'+after+'"]');if(!ref)return;ref.after(a);a.addEventListener('click',()=>{go(view);document.querySelector('.sidebar').classList.remove('open');document.getElementById('scrim').classList.remove('open')})}
+addNav('weekly','report','▤','Wochenbericht');addNav('pipeline','capture','＋','Schnellerfassung');addNav('log','rights','◈','Rollen &amp; Rechte');
+/* ---------- Bar: Rolle, Suche, Glocke ---------- */
+const bar=document.createElement('div');bar.className='v10bar';bar.id='v10bar';
+bar.innerHTML='<div class="rl"><span>Ansicht</span><select id="v10sel" aria-label="Rollenansicht"></select></div><div class="sr"><input id="gs" type="search" placeholder="Suchen: Spieler, Verträge, Notizen" aria-label="Globale Suche" autocomplete="off"></div><button class="bellbtn" id="v10bell" aria-label="Benachrichtigungen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 1 1 12 0c0 6 2 7 2 7H4s2-1 2-7"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b id="v10n" class="zero">0</b></button>';
+document.getElementById('view').before(bar);
+const sel=document.getElementById('v10sel');sel.innerHTML=Object.keys(ROLES).map(k=>'<option value="'+k+'">'+ROLES[k]+'</option>').join('');
+sel.addEventListener('change',()=>setRole(sel.value));
+const gs=document.getElementById('gs');
+gs.addEventListener('input',()=>{state.q=gs.value;if(state.view!=='search'){state.view='search';state.playerId=null;render()}else updSearch()});
+gs.addEventListener('keydown',e=>{if(e.key==='Enter'&&state.view!=='search'){state.view='search';render()}});
+document.getElementById('v10bell').addEventListener('click',openNotif);
+/* ---------- Benachrichtigungen ---------- */
+const KR='tyfpDemo10read';let READ={};try{READ=JSON.parse(localStorage.getItem(KR))||{}}catch(e){}
+const saveRead=()=>{try{localStorage.setItem(KR,JSON.stringify(READ))}catch(e){}};
+function notifs(){
+  const r=state.role||'GL',gl=r==='GL'||r==='Admin',N=[];
+  if(gl||r==='Transfer')DB.vertraege.forEach(v=>{if(!dated(v.bis))return;const d=daysUntil(v.bis);if(d<=365)N.push({k:'c'+v.ref+v.art,sev:d<=180?'red':'amber',t:(v.art==='spieler'?'Spielervertrag':'Beratervertrag')+' läuft ab: '+v.spieler,s:'noch '+fmtRest(v.bis)+' (bis '+D(v.bis)+')',go:['player',v.ref,'vertrag']})});
+  if(gl||r==='Transfer')DB.vertraege.forEach(v=>{if(v.art==='berater'&&v.eltern&&v.eltern!=='unterschrieben')N.push({k:'e'+v.ref,sev:'amber',t:'Eltern-Unterschrift offen: '+v.spieler.replace(' (Kandidat)',''),s:'Beratervertrag, Status «'+v.eltern+'»',go:['player',v.ref,'vertrag']})});
+  const mine=t=>gl||(r==='Transfer'&&/Lang/.test(t.wer))||(r==='Development'&&/Berger/.test(t.wer))||(r==='Scouting'&&t.wer===SCOUT);
+  DB.tasks.forEach(t=>{if(t.status!=='erledigt'&&daysUntil(t.faellig)<0&&mine(t))N.push({k:'t'+t.id,sev:'red',t:'Aufgabe überfällig: '+t.titel,s:t.wer+' · fällig '+D(t.faellig),go:['tasks']})});
+  if(gl)DB.marketing.forEach(m=>{if(m.st===2)N.push({k:'m'+m.id,sev:'amber',t:'Beitrag wartet auf Freigabe Luca',s:m.titel,go:['marketing']})});
+  if(gl)DB.abw.forEach(a=>{if(a.status==='beantragt')N.push({k:'a'+a.id,sev:'amber',t:'Ferienantrag wartet auf Genehmigung',s:a.wer+' · '+D(a.von)+' bis '+D(a.bis),go:['org']})});
+  return N;
+}
+function upd(){const N=notifs().filter(n=>!READ[n.k]);const b=document.getElementById('v10n');b.textContent=N.length;b.classList.toggle('zero',!N.length)}
+function openNotif(){
+  const N=notifs();
+  openModal('<button class="x" onclick="closeModal()">✕</button><h2>Benachrichtigungen</h2><p class="mut small mb16">Ansicht: '+ROLES[state.role||'GL']+'. Im Produktivbetrieb kommen sie auch per E-Mail oder Push.</p>'+(N.length?N.map((n,i)=>'<div class="nrow'+(READ[n.k]?' read':'')+'" onclick="v10n('+i+')"><span class="dot" style="background:var(--'+n.sev+')"></span><div style="flex:1"><div style="font-weight:700">'+esc(n.t)+'</div><div class="mut small">'+esc(n.s)+'</div></div></div>').join(''):'<p class="mut">Keine Meldungen.</p>')+'<div class="row mt16"><button class="btn sm ghost" onclick="v10readAll()">Alle als gelesen</button></div>');
+  window.__N=N;
+}
+window.v10n=function(i){const n=window.__N[i];READ[n.k]=1;saveRead();closeModal();const g=n.go;if(g[0]==='player'){goPlayer(g[1]);state.profTab=g[2]||'uebersicht';render()}else go(g[0])};
+window.v10readAll=function(){(window.__N||[]).forEach(n=>READ[n.k]=1);saveRead();closeModal();upd()};
+/* ---------- Suche ---------- */
+function myScouts(){return (state.role==='Scouting')?DB.scouting.filter(s=>s.scout===SCOUT):DB.scouting}
+function searchIndex(){
+  const I=[],r=state.role||'GL';
+  if(r!=='Scouting')DB.players.forEach(p=>I.push({typ:'Spieler',t:p.name,s:p.pos+' · '+p.club+' · '+p.kat,h:[p.name,p.club,p.pos,p.region,p.notiz,(p.ziele||[]).join(' '),(p.berichte||[]).map(b=>b.t).join(' ')].join(' '),go:['player',p.id]}));
+  myScouts().forEach(s=>I.push({typ:'Scouting',t:s.name,s:s.pos+' · '+s.club+' · Prio '+s.prio,h:[s.name,s.club,s.pos,s.region,s.notizen,s.scout].join(' '),go:['player',s.id]}));
+  if(can('contracts'))DB.vertraege.forEach(v=>I.push({typ:'Vertrag',t:(v.art==='spieler'?'Spielervertrag ':'Beratervertrag ')+v.spieler,s:(v.verein?v.verein+' · ':'')+'bis '+D(v.bis)+' · '+v.status,h:[v.spieler,v.typ,v.verein,v.status].join(' '),go:['player',v.ref,'vertrag']}));
+  DB.tasks.forEach(t=>{if(r==='Scouting'&&t.wer!==SCOUT)return;I.push({typ:'Aufgabe',t:t.titel,s:t.wer+' · fällig '+D(t.faellig)+' · '+t.status,h:[t.titel,t.wer,t.quelle].join(' '),go:['tasks']})});
+  if(r==='GL'||r==='Admin')DB.marketing.forEach(m=>I.push({typ:'Marketing',t:m.titel,s:m.typ+' · '+MS[m.st],h:[m.titel,m.typ].join(' '),go:['marketing']}));
+  if(can('video'))DB.video.forEach(c=>c.notes.forEach(n=>I.push({typ:'Video-Notiz',t:c.titel+' · '+n.ts,s:n.text,h:[c.titel,n.text,n.analyst].join(' '),go:['player',c.ref,'video']})));
+  return I;
+}
+const MS=['Idee','In Arbeit','Freigabe Luca','Veröffentlicht'];
+function resHtml(){
+  const q=(state.q||'').trim().toLowerCase();if(!q)return '<p class="mut">Tippe oben einen Namen, Verein, Position oder ein Stichwort aus Notizen.</p>';
+  const ws=q.split(/\s+/);const R=searchIndex().filter(i=>{const h=i.h.toLowerCase();return ws.every(w=>h.includes(w))});
+  window.__R=R;if(!R.length)return '<p class="mut">Keine Treffer in dieser Ansicht.</p>';
+  const g={};R.forEach((x,i)=>{(g[x.typ]=g[x.typ]||[]).push([x,i])});
+  return Object.keys(g).map(k=>'<div class="sub">'+k+' ('+g[k].length+')</div>'+g[k].slice(0,8).map(([x,i])=>'<div class="sres" onclick="v10r('+i+')"><div style="flex:1;min-width:0"><div style="font-weight:700">'+esc(x.t)+'</div><div class="mut small">'+esc(x.s)+'</div></div></div>').join('')).join('');
+}
+function updSearch(){const e=document.getElementById('srRes');if(e)e.innerHTML=resHtml()}
+window.v10r=function(i){const g=window.__R[i].go;state.q='';gs.value='';if(g[0]==='player'){goPlayer(g[1]);state.profTab=g[2]||'uebersicht';render()}else go(g[0])};
+function vSearch(){return '<div class="card"><h3>Suche <span class="badge gold">Ansicht: '+ROLES[state.role||'GL']+'</span></h3><div id="srRes">'+resHtml()+'</div><p class="mut small mt16">Die Suche zeigt nur, was diese Rolle sehen darf. Verträge sind für Scouts und Videoanalyst nicht auffindbar.</p></div>'}
+/* ---------- Radar ---------- */
+function radar(labels,v1,v2,size){size=size||260;const c=size/2,R=c-44,n=labels.length;const pt=(i,v)=>{const a=-Math.PI/2+i*2*Math.PI/n,r=R*v/100;return [c+r*Math.cos(a),c+r*Math.sin(a)]};
+  let s='<svg viewBox="0 0 '+size+' '+size+'" width="'+size+'" role="img" aria-label="Radar" style="max-width:100%;height:auto">';
+  [25,50,75,100].forEach(l=>{s+='<polygon points="'+labels.map((_,i)=>pt(i,l).join(',')).join(' ')+'" fill="none" stroke="rgba(160,160,170,.45)" stroke-width="1"/>'});
+  labels.forEach((_,i)=>{const p=pt(i,100);s+='<line x1="'+c+'" y1="'+c+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="rgba(160,160,170,.4)"/>'});
+  if(v2)s+='<polygon points="'+v2.map((v,i)=>pt(i,v).join(',')).join(' ')+'" fill="rgba(150,150,160,.18)" stroke="#9a9aa2" stroke-dasharray="4 3" stroke-width="1.5"/>';
+  s+='<polygon points="'+v1.map((v,i)=>pt(i,v).join(',')).join(' ')+'" fill="rgba(190,145,50,.32)" stroke="#BE9132" stroke-width="2"/>';
+  labels.forEach((l,i)=>{const a=-Math.PI/2+i*2*Math.PI/n,x=c+(R+22)*Math.cos(a),y=c+(R+22)*Math.sin(a);s+='<text x="'+x+'" y="'+(y+4)+'" text-anchor="middle" font-size="11" fill="#cfcfd4" class="rl">'+esc(l)+'</text>'});
+  return s+'</svg>';
+}
+const dims=p=>[p.dev[3],p.dev[3]-6,p.dev[3]-2,p.dev[3]-10].map(x=>Math.max(5,Math.min(100,x)));
+const dims0=p=>[p.dev[0],p.dev[0]-6,p.dev[0]-2,p.dev[0]-10].map(x=>Math.max(5,Math.min(100,x)));
+const DL=['Technik','Taktik','Mental','Athletik'];
+/* ---------- Verlauf / Zeitverlauf ---------- */
+function events(id){
+  const E=[],p=DB.players.find(x=>x.id===id)||DB.scouting.find(x=>x.id===id);if(!p)return E;
+  (p.berichte||[]).forEach(b=>E.push({d:b.d,typ:'Scouting',t:'Bericht: '+b.t,s:b.von}));
+  if(p.letzte)E.push({d:p.letzte,typ:'Scouting',t:'Letzte Sichtung ('+p.sichtungen+' insgesamt)',s:p.scout});
+  DB.video.filter(c=>c.ref===id).forEach(c=>{E.push({d:c.datum,typ:'Video',t:'Clip: '+c.titel,s:c.analyst});c.notes.forEach(n=>E.push({d:n.datum,typ:'Video',t:'Notiz '+n.ts+': '+n.text,s:n.analyst}))});
+  DB.tasks.filter(t=>t.playerRef===id).forEach(t=>E.push({d:t.faellig,typ:'Aufgabe',t:t.titel+' ('+t.status+')',s:t.wer}));
+  if(can('contracts')){DB.vertraege.filter(v=>v.ref===id).forEach(v=>{const L=v.art==='spieler'?'Spielervertrag':'Beratervertrag';if(dated(v.von))E.push({d:v.von,typ:'Vertrag',t:L+' beginnt',s:v.verein||'TYFP'});if(dated(v.bis))E.push({d:v.bis,typ:'Vertrag',t:L+' läuft ab',s:v.verein||'TYFP'})});
+    DB.transfers.filter(x=>x.ref===id).forEach(x=>E.push({d:x.frist,typ:'Vertrag',t:'Transfer: '+x.next,s:x.klub}))}
+  DB.marketing.filter(m=>m.ref===id).forEach(m=>E.push({d:m.termin,typ:'Marketing',t:m.titel+' ('+MS[m.st]+')',s:m.typ}));
+  (DB.log||[]).filter(l=>String(l.obj).indexOf(p.name)===0).forEach(l=>{const m=l.ts.match(/^(\d\d)\.(\d\d)\.(\d{4})/);E.push({d:m?m[3]+'-'+m[2]+'-'+m[1]:TODAY,typ:'Änderung',t:l.bereich+': '+l.von+' → '+l.nach,s:l.wer})});
+  return E.filter(e=>dated(e.d)).sort((a,b)=>a.d<b.d?1:-1);
+}
+window.tlF=function(f){state.tlf=f;render()};
+function radarTab(id){
+  const p=DB.players.find(x=>x.id===id);let h='';
+  h+='<div class="grid g2"><div class="card"><h3>Spieler-Radar <span class="mut small" style="text-transform:none;letter-spacing:0">jetzt (gold) und Q1 (grau)</span></h3><div style="display:flex;justify-content:center">'+radar(DL,dims(p),dims0(p),280)+'</div><p class="mut small mt16">Index 0 bis 100, fiktive Werte. Im Produktivbetrieb aus PDA und Beobachtungen.</p></div>';
+  h+='<div class="card"><h3>Entwicklung Index</h3><div class="mt16">'+spark(p.dev)+'</div><div class="row mut small" style="justify-content:space-between;width:220px">'+p.devLabels.map(l=>'<span>'+l+'</span>').join('')+'</div><div class="mt16">'+DL.map((l,i)=>'<div class="listrow"><div style="width:90px" class="small">'+l+'</div><div class="hbar"><i style="width:'+dims(p)[i]+'%"></i></div><b class="small" style="width:30px;text-align:right">'+dims(p)[i]+'</b><span class="small '+(dims(p)[i]>=dims0(p)[i]?'':'')+'" style="width:44px;text-align:right;color:var(--green)">+'+(dims(p)[i]-dims0(p)[i])+'</span></div>').join('')+'</div></div></div>';
+  const ev=events(id),f=state.tlf||'Alle',types=['Alle'].concat([...new Set(ev.map(e=>e.typ))]);
+  const shown=ev.filter(e=>f==='Alle'||e.typ===f);
+  let inserted=false,tl='';
+  shown.forEach(e=>{if(!inserted&&e.d<=TODAY){tl+='<div class="tli now"><div class="d" style="color:var(--gold)">Heute · '+D(TODAY)+'</div></div>';inserted=true}tl+='<div class="tli'+(e.d>TODAY?' fut':'')+'"><div class="d">'+D(e.d)+' · <span class="badge" style="padding:1px 7px">'+esc(e.typ)+'</span>'+(e.d>TODAY?' <span class="mut">geplant</span>':'')+'</div><div class="t">'+esc(e.t)+'</div><div class="mut small">'+esc(e.s||'')+'</div></div>'});
+  if(!inserted)tl+='<div class="tli now"><div class="d" style="color:var(--gold)">Heute · '+D(TODAY)+'</div></div>';
+  h+='<div class="card mt16"><h3>Zeitverlauf</h3><div class="chipf">'+types.map(t=>'<button class="'+(t===f?'on':'')+'" onclick="tlF(\''+t+'\')">'+t+'</button>').join('')+'</div><div class="tl">'+tl+'</div></div>';
+  return h;
+}
+/* ---------- Profil-PDF ---------- */
+window.openProfile=function(id){state.printId=id;state.okShare=false;state.view='profile';render()};
+window.shareOk=function(c){state.okShare=c.checked;document.getElementById('prBtn').disabled=!c.checked;document.getElementById('prBtn').style.opacity=c.checked?1:.45};
+function vProfile(){
+  const id=state.printId,p=DB.players.find(x=>x.id===id),s=DB.scouting.find(x=>x.id===id),x=p||s;if(!x)return '<div class="card"><p class="mut">Kein Spieler gewählt.</p></div>';
+  let rad,extra='';
+  if(p){rad=radar(DL,dims(p),null,250);extra='<div class="sec">Einschätzung</div><p>'+esc(p.notiz)+'</p><div class="sec">Ziele</div>'+p.ziele.map(z=>'<div>→ '+esc(z)+'</div>').join('')+'<div class="sec">Entwicklung (Index)</div><div>'+spark(p.dev)+'</div><div class="mut small">'+p.devLabels.join(' · ')+'</div>'}
+  else{rad=radar(DB.kriterien.map(k=>k.split(' ')[0].replace('Sportl.','Perspektive')),s.q.map(v=>v*20),null,250);extra='<div class="sec">Einschätzung</div><p>'+esc(s.notizen)+'</p><div class="sec">Kriterien (1 bis 5)</div>'+DB.kriterien.map((k,i)=>'<div class="small">'+esc(k)+': '+s.q[i]+'</div>').join('')}
+  return '<div class="card noprint"><div class="row" style="flex-wrap:wrap;gap:12px"><label style="margin:0;display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px;color:#fff"><input type="checkbox" style="width:auto" onchange="shareOk(this)"> Freigabe zur Weitergabe liegt vor (Eltern und Geschäftsleitung, Minderjährige)</label><button class="btn" id="prBtn" disabled style="opacity:.45" onclick="window.print()">Drucken / Als PDF sichern</button></div><p class="mut small mt8">Das Profil enthält keine Vertrags-, Provisions- oder Elterndaten.</p></div>'
+   +'<div class="card printpage mt16"><div class="row" style="gap:16px;flex-wrap:wrap"><div class="avatar lg">'+x.initials+'</div><div style="flex:1"><h2>'+esc(x.name)+'</h2><div class="mut">'+esc(x.pos)+' · '+esc(x.club)+' · Jg. '+x.jg+' · '+esc(x.kat)+' · '+esc(x.region)+'</div></div><div style="font-weight:800;letter-spacing:.12em">TYFP</div></div>'
+   +'<div class="grid g2 mt16"><div style="display:flex;justify-content:center">'+rad+'</div><div>'+extra+'</div></div><div class="pp-foot">Spielerprofil · Stand '+D(TODAY)+' · Demo mit fiktiven Daten · Vertraulich, nur mit Freigabe weitergeben · #tapyourfullpotential</div></div>';
+}
+/* ---------- Weekly: Agenda automatisch + Bericht ---------- */
+function agenda(){
+  const A=[];
+  DB.vertraege.forEach(v=>{if(dated(v.bis)){const d=daysUntil(v.bis);if(d<=365&&d>0)A.push({b:3,t:(v.art==='spieler'?'Spielervertrag':'Beratervertrag')+' '+v.spieler+' läuft in '+fmtRest(v.bis)+' ab',go:['player',v.ref,'vertrag']})}});
+  DB.tasks.forEach(t=>{if(t.status!=='erledigt'&&daysUntil(t.faellig)<0)A.push({b:7,t:'Überfällig: '+t.titel+' ('+t.wer+')',go:['tasks']})});
+  DB.scouting.forEach(s=>{if(s.prio==='A')A.push({b:4,t:'Prio-A-Kandidat: '+s.name+' ('+s.club+'), Stufe '+(STAGES.find(a=>a[0]===s.stage)||['',s.stage])[1],go:['player',s.id]})});
+  DB.marketing.forEach(m=>{if(m.st===2)A.push({b:5,t:'Wartet auf Freigabe Luca: '+m.titel,go:['marketing']})});
+  DB.abw.forEach(a=>{if(a.status==='beantragt')A.push({b:6,t:'Ferienantrag offen: '+a.wer+', '+D(a.von)+' bis '+D(a.bis),go:['org']})});
+  DB.vertraege.forEach(v=>{if(v.art==='berater'&&v.eltern&&v.eltern!=='unterschrieben'&&!/Kandidat/.test(v.spieler))A.push({b:3,t:'Eltern-Unterschrift offen: '+v.spieler,go:['player',v.ref,'vertrag']})});
+  return A.sort((a,b)=>a.b-b.b);
+}
+window.v10a=function(i){const g=window.__A[i].go;if(g[0]==='player'){goPlayer(g[1]);state.profTab=g[2]||'uebersicht';render()}else go(g[0])};
+function agendaCard(){
+  const A=agenda();window.__A=A;const bn=n=>(DB.weekly.blocks.find(b=>b.no===n)||{}).titel;
+  return '<div class="card mb16"><h3>Agenda automatisch vorbereitet <span class="badge gold">'+A.length+' Punkte</span></h3>'
+   +'<p class="mut small mb16">Der Hub sammelt vor dem Meeting, was Aufmerksamkeit braucht, und ordnet es dem passenden Block zu.</p>'
+   +A.map((a,i)=>'<div class="sres" onclick="v10a('+i+')"><span class="gold" style="font-weight:800;min-width:26px">0'+a.b+'</span><div style="flex:1;min-width:0"><div>'+esc(a.t)+'</div><div class="mut small">Block '+a.b+': '+esc(bn(a.b)||'')+'</div></div></div>').join('')
+   +'<div class="row mt16" style="flex-wrap:wrap"><button class="btn sm" onclick="state.rm=\'protokoll\';go(\'report\')">Weekly-Protokoll (PDF)</button><button class="btn sm ghost" onclick="state.rm=\'bericht\';go(\'report\')">Wochenbericht für Luca</button></div></div>';
+}
+window.rmode=function(m){state.rm=m;render()};
+function vReport(){
+  const m=state.rm||'protokoll',w=DB.weekly;
+  let h='<div class="card noprint"><div class="row" style="flex-wrap:wrap;gap:10px"><div class="chipf" style="margin:0"><button class="'+(m==='protokoll'?'on':'')+'" onclick="rmode(\'protokoll\')">Weekly-Protokoll</button><button class="'+(m==='bericht'?'on':'')+'" onclick="rmode(\'bericht\')">Wochenbericht Luca</button></div><button class="btn" onclick="window.print()" style="margin-left:auto">Drucken / Als PDF sichern</button></div></div>';
+  h+='<div class="card printpage mt16">';
+  if(m==='protokoll'){
+    h+='<h2>Weekly-Protokoll</h2><div class="mut">'+D(w.date)+' · 14:00 bis 16:00 · '+esc(w.ort)+'</div><div class="mut small">Teilnehmende: '+w.teilnehmer.map(esc).join(', ')+'</div>';
+    h+='<div class="sec">Traktanden und Entscheide</div><div class="scroll"><table style="min-width:560px"><tr><th>Nr</th><th>Traktandum</th><th>Verantwortlich</th><th>Min</th><th>Entscheid</th></tr>'+w.traktanden.map(t=>'<tr><td>'+t.no+'</td><td>'+esc(t.titel)+'</td><td>'+esc(t.verantwortlich)+'</td><td>'+t.dauer+'</td><td>'+(t.beschluss?esc(t.beschluss):'<span class="mut">offen</span>')+'</td></tr>').join('')+'</table></div>';
+    const T=DB.tasks.filter(t=>t.quelle==='Weekly'&&t.status!=='erledigt');
+    h+='<div class="sec">Aufgaben aus dem Weekly</div>'+(T.length?'<div class="scroll"><table style="min-width:520px"><tr><th>Aufgabe</th><th>Wer</th><th>Fällig</th><th>Status</th></tr>'+T.map(t=>'<tr><td>'+esc(t.titel)+'</td><td>'+esc(t.wer)+'</td><td>'+D(t.faellig)+'</td><td>'+esc(t.status)+'</td></tr>').join('')+'</table></div>':'<p class="mut">Keine.</p>');
+  }else{
+    const done=DB.tasks.filter(t=>t.status==='erledigt'),pub=DB.marketing.filter(x=>x.st===3),obs=DB.scouting.filter(s=>s.letzte>='2026-11-30');
+    const due=DB.tasks.filter(t=>t.status!=='erledigt'&&daysUntil(t.faellig)<=14);
+    h+='<h2>Wochenbericht für Luca</h2><div class="mut">Stand '+D(TODAY)+' · Demo mit fiktiven Daten</div>';
+    h+='<div class="sec">Zahlen</div><div class="row" style="gap:28px;flex-wrap:wrap"><div><div style="font-size:26px;font-weight:600">'+DB.players.length+'</div><div class="mut small">Spieler im Portfolio</div></div><div><div style="font-size:26px;font-weight:600">'+DB.scouting.length+'</div><div class="mut small">Scouting-Kandidaten</div></div><div><div style="font-size:26px;font-weight:600">'+DB.tasks.filter(t=>t.status!=='erledigt').length+'</div><div class="mut small">Offene Aufgaben</div></div><div><div style="font-size:26px;font-weight:600">'+agenda().length+'</div><div class="mut small">Punkte für das Weekly</div></div></div>';
+    h+='<div class="sec">Was lief</div>'+[].concat(done.map(t=>'<div>✓ '+esc(t.titel)+'</div>'),pub.map(x=>'<div>✓ Veröffentlicht: '+esc(x.titel)+'</div>'),obs.map(s=>'<div>◎ Sichtung '+esc(s.name)+' ('+D(s.letzte)+')</div>')).join('')||'<p class="mut">Nichts erfasst.</p>';
+    h+='<div class="sec">Was ist fällig</div>'+(due.map(t=>'<div>→ '+esc(t.titel)+' · '+esc(t.wer)+' · '+D(t.faellig)+'</div>').join('')||'<p class="mut">Nichts.</p>');
+    h+='<div class="sec">Braucht Entscheid</div>'+agenda().map(a=>'<div>• '+esc(a.t)+'</div>').join('');
+  }
+  return h+'<div class="pp-foot">TYFP Management Hub · Demo mit fiktiven Daten · Vertraulich, nur intern</div></div>';
+}
+/* ---------- Schnellerfassung ---------- */
+const CAP={q:[3,3,3,3,3,3],pos:'',prio:'B',t0:0};
+function capReset(){CAP.q=[3,3,3,3,3,3];CAP.pos='';CAP.prio='B';CAP.t0=Date.now()}
+capReset();
+window.capQ=function(i,v){CAP.q[i]=v;document.querySelectorAll('[data-q="'+i+'"] button').forEach((b,j)=>b.classList.toggle('on',j+1===v))};
+window.capP=function(k,v,el){CAP[k]=v;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))};
+window.capSel=function(v){document.getElementById('capNew').style.display=v==='new'?'block':'none'};
+function vCapture(){
+  const own=DB.scouting.filter(s=>s.scout===SCOUT);
+  const POS=['TW','IV','RV','LV','ZDM','ZM','ZOM','RA','LA','ST'];
+  return '<div class="card"><h3>Sichtung erfassen <span class="badge gold">Ziel unter 60 Sekunden</span></h3>'
+   +'<label>Spieler</label><select id="capSel" onchange="capSel(this.value)"><option value="new">Neuer Spieler</option>'+own.map(s=>'<option value="'+s.id+'">'+esc(s.name)+' ('+esc(s.club)+')</option>').join('')+'</select>'
+   +'<div id="capNew"><label>Name</label><input id="capName" maxlength="60" placeholder="Vorname Nachname" autocomplete="off"><div class="grid g2"><div><label>Jahrgang</label><select id="capJg">'+[2013,2012,2011,2010,2009,2008].map(y=>'<option'+(y===2012?' selected':'')+'>'+y+'</option>').join('')+'</select></div><div><label>Verein</label><input id="capClub" maxlength="60" placeholder="Verein"></div></div><label>Position</label><div class="chp">'+POS.map(p=>'<button onclick="capP(\'pos\',\''+p+'\',this)">'+p+'</button>').join('')+'</div><label>Region</label><select id="capReg"><option>Zentralschweiz</option><option>Ostschweiz</option><option>Mittelland</option><option>Nordwestschweiz</option><option>Westschweiz</option><option>Zürich/Winterthur</option></select></div>'
+   +'<label>Priorität</label><div class="chp">'+['A','B','C'].map(p=>'<button class="'+(p==='B'?'on':'')+'" onclick="capP(\'prio\',\''+p+'\',this)">'+p+'</button>').join('')+'</div>'
+   +'<label>6 Kriterien (1 bis 5)</label>'+DB.kriterien.map((k,i)=>'<div style="margin:8px 0"><div class="small" style="margin-bottom:4px">'+esc(k)+'</div><div class="tap" data-q="'+i+'">'+[1,2,3,4,5].map(v=>'<button class="'+(v===3?'on':'')+'" onclick="capQ('+i+','+v+')">'+v+'</button>').join('')+'</div></div>').join('')
+   +'<label>Kurznotiz</label><textarea id="capNote" rows="3" maxlength="400" placeholder="Was fällt auf?"></textarea>'
+   +'<div class="mt16"><button class="btn bigsave" onclick="capSave()">Speichern</button></div><p class="mut small mt16" id="capMsg">Datum: heute, '+D(TODAY)+'. Zuständiger Scout: '+esc(SCOUT)+'. Kein Konto nötig für die Demo.</p></div>';
+}
+window.capSave=function(){
+  const sid=document.getElementById('capSel').value,note=document.getElementById('capNote').value.trim().slice(0,400);let s,msg;
+  if(sid==='new'){
+    const name=document.getElementById('capName').value.trim().slice(0,60);if(name.length<3){toast('Bitte einen Namen eintragen.');return}
+    if(!CAP.pos){toast('Bitte eine Position wählen.');return}
+    const jg=parseInt(document.getElementById('capJg').value,10),kat=jg>=2012?'FE-14':'U-'+(2026-jg);
+    const club=(document.getElementById('capClub').value.trim().slice(0,60)||'Verein offen');
+    s={id:'s'+Date.now(),name,initials:name.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(),pos:CAP.pos,club,jg,kat,region:document.getElementById('capReg').value,strategie:jg>=2012?'Angebotsorientiert':'Bedarfsorientiert',stage:'sichtung',prio:CAP.prio,scout:SCOUT,sichtungen:1,letzte:TODAY,q:CAP.q.slice(),notizen:note||'Neu erfasst per Schnellerfassung.'};
+    DB.scouting.unshift(s);msg='Neu erfasst: '+name;
+  }else{
+    s=DB.scouting.find(x=>x.id===sid);if(!s)return;s.sichtungen++;s.letzte=TODAY;s.q=CAP.q.slice();s.prio=CAP.prio;if(note)s.notizen=(s.notizen?s.notizen+' ':'')+'['+D(TODAY)+'] '+note;msg='Sichtung gespeichert: '+s.name;
+  }
+  const sec=Math.round((Date.now()-CAP.t0)/1000);logC('Scouting',s.name,sid==='new'?'—':'Sichtung '+(s.sichtungen-1),sid==='new'?'Sichtung (neu)':'Sichtung '+s.sichtungen,'Schnellerfassung');
+  saveLocal();toast(msg+' · '+sec+' s');capReset();render();
+};
+/* ---------- Rollen & Rechte ---------- */
+function vRights(){
+  const M=[['Dashboard','LLLL'],['Weekly &amp; Protokoll','SLLL'],['Aufgaben','SSSS'],['Spielerportfolio','SSSS|–'],['Verträge &amp; Transfer','SS–|–'],['Videoanalyse','SS–S|–'],['Scouting (eigene)','SLLS'],['Scouting (alle)','SSLL|–'],['Marketing','SS–|–'],['Organisation, Ferien','SS–|–'],['Verlauf','LLLL']];
+  const RL=['GL','Admin','Transfer','Development','Scouting'];
+  const cell=c=>c==='S'?'<span class="badge gold">schreiben</span>':c==='L'?'<span class="badge">lesen</span>':'<span class="mut">kein Zugriff</span>';
+  const acc={'Dashboard':'LLLLL','Weekly &amp; Protokoll':'SSLLL|'};
+  const rows=[['Dashboard',['S','S','L','L','L']],['Weekly und Protokoll',['S','S','L','L','–']],['Aufgaben',['S','S','S','S','S']],['Spielerportfolio',['S','S','S','S','–']],['Verträge und Transfer',['S','S','S','–','–']],['Videoanalyse',['S','S','–','S','–']],['Scouting, eigene Spieler',['S','S','–','L','S']],['Scouting, alle',['S','S','–','L','–']],['Schnellerfassung',['S','S','–','–','S']],['Marketing',['S','S','–','–','–']],['Organisation, Ferien',['S','S','–','–','–']],['Verlauf',['L','L','–','–','–']]];
+  const t0=rows.map(r=>'<tr><td>'+r[0]+'</td>'+r[1].map(c=>'<td style="text-align:center">'+cell(c)+'</td>').join('')+'</tr>').join('');
+  return '<div class="card"><h3>Wer sieht was <span class="badge gold">Demo</span></h3><div class="scroll"><table style="min-width:640px"><tr><th>Bereich</th>'+RL.map(r=>'<th style="text-align:center">'+ROLES[r]+'</th>').join('')+'</tr>'+t0+'</table></div><div class="row mt16" style="flex-wrap:wrap"><span class="mut small">Ansicht wechseln:</span>'+RL.map(r=>'<button class="btn sm ghost" onclick="setRole(\''+r+'\')">'+ROLES[r]+'</button>').join('')+'</div><p class="mut small mt16">Aktuelle Ansicht: <b>'+ROLES[state.role||'GL']+'</b>. Die Demo blendet Menüpunkte, Dossier-Reiter und Suchtreffer entsprechend aus.</p></div>'
+   +'<div class="card mt16"><div class="lock"><div class="li"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div><h3 style="margin-bottom:8px">Minderjährigen-Schutz</h3>'+['Verträge, Provision und Elterndaten: nur Geschäftsleitung und Berater.','Videos: nur Geschäftsleitung und Videoanalyst, nur Links auf geschützte Quellen.','Scouts sehen nur ihre eigenen Kandidaten.','Profile für Vereine nur mit bestätigter Freigabe der Eltern.','Jede Änderung erscheint im Verlauf. Zugriffsprotokoll ist für den Produktivbetrieb geplant.'].map(x=>'<div class="listrow" style="border:0;padding:4px 0"><span class="gold">→</span><div>'+x+'</div></div>').join('')+'</div></div></div>';
+}
+/* ---------- Render-Wrapper ---------- */
+const NEWV={search:['Suche',vSearch],rights:['Rollen &amp; <em>Rechte</em>',vRights],report:['Wochen<em>bericht</em>',vReport],profile:['Spieler<em>profil</em>',vProfile],capture:['Schnell<em>erfassung</em>',vCapture]};
+const TT={search:'Suche',rights:'Rollen und Rechte',report:'Wochenbericht',profile:'Spielerprofil',capture:'Schnellerfassung'};
+let lastKey='';
+const r1=window.render;
+window.render=function(){
+  const v=state.view;const real=DB.scouting;
+  if(state.role==='Scouting')DB.scouting=real.filter(s=>s.scout===SCOUT);
+  try{
+    if(NEWV[v]){state.view='org';r1();state.view=v;
+      document.getElementById('view').innerHTML=NEWV[v][1]();
+      document.getElementById('viewTitle').innerHTML=NEWV[v][0];document.getElementById('crumb').textContent='TYFP Management Hub · '+TT[v];
+      document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('active',a.dataset.view===v));
+      document.getElementById('topActions').innerHTML=v==='profile'?'<button class="btn sm ghost" onclick="goPlayer(state.printId)">← Zurück zum Dossier</button>':'';
+    }else r1();
+    post();
+  }finally{DB.scouting=real}
+  const key=v+'|'+state.playerId+'|'+state.profTab;if(key!==lastKey&&v!=='search')window.scrollTo(0,0);lastKey=key;
+};
+function post(){
+  const v=document.getElementById('view'),r=state.role||'GL';
+  sel.value=r;if(state.view!=='search'&&document.activeElement!==gs)gs.value='';upd();
+  nav.querySelectorAll('a[data-view]').forEach(a=>{a.style.display=allowed(a.dataset.view)?'':'none'});
+  const ra=document.querySelector('.rolesel');if(ra)ra.remove();
+  if(state.view==='weekly'&&allowed('weekly')){const f=v.firstElementChild;const d=document.createElement('div');d.innerHTML=agendaCard();v.insertBefore(d.firstChild,f)}
+  if(state.view==='marketing'){v.querySelectorAll('table').forEach(t=>{const hs=[...t.querySelectorAll('th')].map(x=>x.textContent);t.classList.add('stack');t.style.minWidth='0';[...t.querySelectorAll('tr')].slice(1).forEach(tr=>[...tr.children].forEach((td,i)=>td.setAttribute('data-l',hs[i]||'')));const sc=t.closest('.scroll');if(sc)sc.style.overflow='visible'})}
+  if(state.view==='player'){
+    const isP=!!DB.players.find(p=>p.id===state.playerId);const tabs=v.querySelector('.tabs');const head=v.querySelector('.card');
+    if(head){const last=head;const x=document.createElement('div');x.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center';x.innerHTML='<span class="minor"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Minderjährig: geschützt</span><button class="btn sm ghost" onclick="openProfile(\''+state.playerId+'\')">Profil für Verein (PDF)</button>';last.appendChild(x)}
+    if(isP&&tabs){tabs.insertAdjacentHTML('beforeend','<button class="'+(state.profTab==='verlauf'?'active':'')+'" onclick="state.profTab=\'verlauf\';render()">Radar &amp; Verlauf</button>');
+      tabs.querySelectorAll('button').forEach(b=>{if(state.profTab==='verlauf'&&!/verlauf'/.test(b.getAttribute('onclick')||''))b.classList.remove('active')});
+      if(state.profTab==='verlauf'){v.insertAdjacentHTML('beforeend',radarTab(state.playerId))}}
+    const lockIt=(txt)=>{while(tabs&&tabs.nextElementSibling)tabs.nextElementSibling.remove();v.insertAdjacentHTML('beforeend','<div class="card"><div class="lock"><div class="li"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div><h3 style="margin-bottom:6px">Kein Zugriff</h3><p>'+txt+'</p></div></div></div>')};
+    if(state.profTab==='vertrag'&&!can('contracts'))lockIt('Verträge Minderjähriger sehen nur Geschäftsleitung und Berater. Ansicht: '+ROLES[r]+'.');
+    if(state.profTab==='video'&&!can('video'))lockIt('Videos Minderjähriger sehen nur Geschäftsleitung und Videoanalyst. Ansicht: '+ROLES[r]+'.');
+    if(!isP){const s=DB.scouting.find(x=>x.id===state.playerId);if(s)v.insertAdjacentHTML('beforeend','<div class="grid g2 mt16"><div class="card"><h3>Profil-Radar <span class="mut small" style="text-transform:none;letter-spacing:0">6 TYFP-Kriterien</span></h3><div style="display:flex;justify-content:center">'+radar(DB.kriterien.map(k=>k.split(' ')[0].replace('Sportl.','Perspektive')),s.q.map(x=>x*20),null,270)+'</div></div><div class="card"><h3>Zeitverlauf</h3><div class="tl">'+events(s.id).map(e=>'<div class="tli'+(e.d>TODAY?' fut':'')+'"><div class="d">'+D(e.d)+' · '+esc(e.typ)+'</div><div class="t">'+esc(e.t)+'</div></div>').join('')+'</div></div></div>')}
+  }
+}
+/* ---------- Titel, Banner ---------- */
+const st=document.createElement('style');st.textContent=window.__V10CSS||'';
+document.title='TYFP Management Hub · Demo V1.0';
+const tb=document.querySelector('.testbanner');if(tb)tb.innerHTML=tb.innerHTML.replace(/V0\.\d/,'V1.0');
+render();
+})();
+</script>
+<script>
+(function(){var t=document.querySelector('.testbanner');if(t)t.innerHTML='ⓘ &nbsp;<b>Demo V1.1 · ausschliesslich fiktive Testdaten.</b>&nbsp; Keine echten Personendaten. Nicht produktiv implementierte Funktionen sind als «Demo» gekennzeichnet.';document.title='TYFP Management Hub · Demo V1.1';})();
+</script>
+
+<style>
+/* V1.2: Handy-Menue - solides helles Panel, kontraststark, scrollbar, kein Blur */
+@media(max-width:820px){
+ .sidebar{height:100vh;height:100dvh;background:#1e1e24!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:0 0 50px rgba(0,0,0,.7);overflow:hidden}
+ .sidebar .nav{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .sidebar .nav a{color:#F4F4F4;font-size:14px;padding:11px 12px}
+ .sidebar .nav a.active{background:rgba(190,145,50,.25);color:#fff}
+ .sidebar .nav .sec{color:#B8B8B8}
+ .sidebar .userbox{flex:0 0 auto;border-top:1px solid rgba(255,255,255,.16);margin-top:8px;color:#D8D8D8}
+ .sidebar .userbox b{color:#fff}
+ .menuclose span{color:#E3C98F}
+ .scrim.open{background:rgba(0,0,0,.45)}
+ .menuclose{display:flex!important;align-items:center;justify-content:space-between;padding:16px 14px 4px;color:#E8E8E8;font-size:13px;font-weight:700;letter-spacing:.08em}
+ .menuclose button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:8px;padding:8px 14px;font-size:15px;line-height:1}
+}
+.menuclose{display:none}
+</style>
+<script>
+(function(){
+var app=document.querySelector('.app'),scrim=document.getElementById('scrim');
+if(app&&scrim)app.appendChild(scrim);
+var sb=document.querySelector('.sidebar');
+if(sb&&!document.querySelector('.menuclose')){
+  var d=document.createElement('div');d.className='menuclose';
+  d.innerHTML='<span>MEN&Uuml;</span><button type="button" onclick="toggleMenu()" aria-label="Men&uuml; schliessen">&times;</button>';
+  sb.insertBefore(d,sb.firstChild);
+}
+var t=document.querySelector('.testbanner');
+if(t)t.innerHTML=t.innerHTML.replace('Demo V1.1','Demo V1.2');
+document.title='TYFP Management Hub · Demo V1.2';
+})();
+</script>
+<style>
+/* V1.3: Apple-einfach - Glas nur auf Begruessungskarte + Tab-Bar, sonst ruhig */
+.card,.modal,.kcard,.drawer,.v10bar,.testbanner,.toast,.btn.ghost,select,input,textarea{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.card,.kcard,.drawer{background:#17171c!important;box-shadow:0 8px 22px -14px rgba(0,0,0,.6)!important}
+.modal{background:#141418!important}
+.v10bar,.testbanner{background:#17171c!important}
+.overlay{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.6)!important}
+@media(min-width:821px){.sidebar{background:#101013!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}}
+/* Begruessungskarte (Glas erlaubt) */
+.greet{border-radius:18px;padding:18px 20px;margin-bottom:18px;background:linear-gradient(145deg,rgba(212,175,55,.16),rgba(255,255,255,.05));border:1px solid var(--g-line);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.greetgrid{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:center}
+.gh1{font-size:24px;font-weight:800;letter-spacing:-.01em}
+.gh2{color:#d8d2c0;font-size:13px;margin-top:4px;line-height:1.5}
+/* KPI-Kacheln */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpit{background:#17171c;border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px 16px}
+.kpit b{font-size:26px;font-weight:800;display:block}
+.kpit .l{font-size:11px;color:#b9b9c0;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.kpit .s{font-size:12px;color:var(--gold);margin-top:6px}
+/* Horizontale Balken (Analysen) */
+.hrow{display:grid;grid-template-columns:minmax(90px,150px) 1fr 34px;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.hrow .hl{color:#cfcfd6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hrow .ht{display:block;height:14px;background:rgba(255,255,255,.06);border-radius:7px;overflow:hidden}
+.hrow .hf{display:block;height:100%;background:linear-gradient(90deg,var(--gold2,#f0d078),var(--gold));border-radius:7px}
+.hrow b{text-align:right;color:#fff}
+/* Mobile Tab-Bar (Glas erlaubt) */
+.tabbar{display:none}
+.mescrim{display:none}
+.mesheet{display:none}
+@media(max-width:820px){
+ .menu-btn{display:none!important}
+ .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(20,20,25,.72);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-top:1px solid var(--g-line);padding-bottom:env(safe-area-inset-bottom,0px)}
+ .tabbar button{flex:1;background:none;border:0;color:#c9c9cf;font-family:inherit;font-size:11px;font-weight:600;letter-spacing:.03em;padding:8px 2px 7px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer}
+ .tabbar button .tic{font-size:19px;line-height:1}
+ .tabbar button.active{color:var(--gold)}
+ .main{padding-bottom:124px!important}
+ .mescrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:71}
+ .mescrim.open{display:block}
+ .mesheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:72;background:#1e1e24;border-top:2px solid var(--gold);border-radius:16px 16px 0 0;padding:12px 14px calc(16px + env(safe-area-inset-bottom,0px));max-height:68vh;overflow:auto;-webkit-overflow-scrolling:touch;transform:translateY(105%);transition:transform .25s ease}
+ .mesheet.open{transform:none}
+ .mesheet .msh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--gold);letter-spacing:.12em;font-size:12px;font-weight:700}
+ .mesheet .msh button{background:none;border:1px solid var(--line);color:#fff;border-radius:8px;padding:5px 12px;font-size:16px;cursor:pointer}
+ .mesheet>button{display:block;width:100%;text-align:left;background:rgba(255,255,255,.045);border:1px solid var(--line);color:#f4f4f4;border-radius:10px;padding:13px 14px;margin:6px 0;font-size:15px;font-family:inherit;cursor:pointer}
+}
+@media print{.tabbar,.mesheet,.mescrim{display:none!important}}
+</style>
+<script>
+(function(){
+/* ---------- V1.3: Begruessung, KPIs, Trend, Analysen ---------- */
+var USERS={GL:{vn:'Luca'},Admin:{vn:'Eric'},Transfer:{vn:'Reto'},Development:{vn:'Nils'},Scouting:{vn:'Alain'}};
+function canC(){return ['GL','Admin','Transfer'].indexOf(state.role||'GL')>=0}
+function gruss(){var h=new Date().getHours();return h<5?'Gute Nacht':h<11?'Guten Morgen':h<14?'Guten Tag':h<18?'Guten Nachmittag':'Guten Abend'}
+function greetHTML(){
+  var u=USERS[state.role||'GL']||USERS.GL;
+  var tot=DB.tasks.length,done=DB.tasks.filter(function(t){return t.status==='erledigt'}).length;
+  var pct=tot?Math.round(done/tot*100):0,C=2*Math.PI*26;
+  return '<div class="greet"><div class="greetgrid">'
+   +'<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="6"/><circle cx="32" cy="32" r="26" fill="none" stroke="var(--gold)" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-pct/100)).toFixed(1)+'" transform="rotate(-90 32 32)"/><text x="32" y="37" text-anchor="middle" fill="#fff" font-size="14" font-weight="700">'+pct+'%</text></svg>'
+   +'<div><div class="gh1">'+gruss()+', '+u.vn+'</div>'
+   +'<div class="gh2">'+done+' von '+tot+' Aufgaben erledigt &middot; Weekly: '+esc(DB.weekly.datum)+' &middot; '+DB.weekly.traktanden.length+' Traktanden</div></div></div></div>';
+}
+function kpiHTML(){
+  var offen=DB.tasks.filter(function(t){return t.status!=='erledigt'});
+  var ueber=offen.filter(function(t){return daysUntil(t.faellig)<0}).length;
+  var sicht=DB.scouting.reduce(function(a,s){return a+(s.sichtungen||0)},0);
+  var tiles=[
+   [DB.players.length,'Spieler im Portfolio','aktiv betreut'],
+   [offen.length,'Offene Aufgaben',ueber+' &uuml;berf&auml;llig'],
+   [DB.scouting.length,'Kandidaten im Scouting',sicht+' Sichtungen total']];
+  if(canC()){
+    var abl=DB.vertraege.filter(function(v){return v.bis&&daysUntil(v.bis)>=0&&daysUntil(v.bis)<=365}).length;
+    tiles.push([abl,'Vertr&auml;ge &lt; 12 Mt.','Ablauf innert 12 Monaten']);
+  }else{
+    var kw=DB.scouting.filter(function(s){return s.letzte&&s.letzte>='2026-11-30'}).length;
+    tiles.push([kw,'Scoutings diese Woche','letzte Sichtung seit 30.11.']);
+  }
+  return '<div class="kpis">'+tiles.map(function(t){return '<div class="kpit"><b>'+t[0]+'</b><div class="l">'+t[1]+'</div><div class="s">'+t[2]+'</div></div>'}).join('')+'</div>';
+}
+function trendHTML(){
+  var vals=[2,3,2,4,3,2],labels=['KW 44','KW 45','KW 46','KW 47','KW 48','KW 49'],max=5;
+  var bw=34,gap=14,h=90,x0=8;
+  var bars=vals.map(function(v,i){
+    var bh=Math.round(v/max*h),x=x0+i*(bw+gap),y=h-bh;
+    return '<rect x="'+x+'" y="'+(y+14)+'" width="'+bw+'" height="'+bh+'" rx="5" fill="'+(i===vals.length-1?'var(--gold)':'rgba(212,175,55,.38)')+'"/>'
+     +'<text x="'+(x+bw/2)+'" y="'+(y+9)+'" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">'+v+'</text>'
+     +'<text x="'+(x+bw/2)+'" y="'+(h+32)+'" text-anchor="middle" fill="#9a9aa2" font-size="10">'+labels[i]+'</text>';
+  }).join('');
+  return '<div class="card" style="margin-bottom:18px"><h3>Scouting-Aktivit&auml;t <span class="badge gold">Demo</span></h3>'
+   +'<svg viewBox="0 0 '+(x0*2+vals.length*(bw+gap))+' '+(h+38)+'" style="width:100%;max-width:420px;display:block">'+bars+'</svg>'
+   +'<p class="mut small">Sichtungen pro Woche, letzte 6 Wochen (fiktive Demo-Werte).</p></div>';
+}
+var vd13=window.vDashboard;
+window.vDashboard=function(){return greetHTML()+kpiHTML()+trendHTML()+vd13()};
+
+/* ---------- Analysen-Seite ---------- */
+function hbars(rows){
+  var max=1;rows.forEach(function(r){if(r[1]>max)max=r[1]});
+  return rows.map(function(r){
+    var w=Math.max(4,Math.round(r[1]/max*100));
+    return '<div class="hrow"><span class="hl">'+esc(r[0])+'</span><span class="ht"><span class="hf" style="width:'+w+'%"></span></span><b>'+r[1]+'</b></div>';
+  }).join('');
+}
+function vAnalyse(){
+  var clubs={},i;
+  for(i=0;i<DB.players.length;i++){var c=DB.players[i].club||'unbekannt';clubs[c]=(clubs[c]||0)+1}
+  var crows=Object.keys(clubs).sort(function(a,b){return clubs[b]-clubs[a]}).map(function(k){return [k,clubs[k]]});
+  var out='<div class="card"><h3>Spieler im Portfolio nach Verein <span class="badge gold">Demo</span></h3>'+hbars(crows)+'</div>';
+  if(canC()){
+    var b=[['< 3 Mt.',0],['3\u20136 Mt.',0],['6\u201312 Mt.',0],['> 12 Mt.',0]];
+    DB.vertraege.forEach(function(v){if(!v.bis)return;var d=daysUntil(v.bis);if(d<0)return;if(d<=90)b[0][1]++;else if(d<=180)b[1][1]++;else if(d<=365)b[2][1]++;else b[3][1]++});
+    out+='<div class="card mt16"><h3>Vertr&auml;ge nach Restlaufzeit <span class="badge gold">Demo</span></h3>'+hbars(b)+'<p class="mut small">Spieler- und Beratervertr&auml;ge, Stichtag 6.12.2026.</p></div>';
+  }else{
+    out+='<div class="card mt16"><div class="lock"><div><h3 style="margin-bottom:6px">Vertragsdaten gesch&uuml;tzt</h3><p>Restlaufzeiten sehen nur Gesch&auml;ftsleitung und Beratung. Ansicht: '+(window.ROLES?ROLES[state.role||'GL']:'')+'</p></div></div></div>';
+  }
+  return out;
+}
+/* ---------- Mobile Tab-Bar + Mehr-Sheet ---------- */
+var TABS=[['dashboard','&#8962;','Heute'],['portfolio','&#9679;','Spieler'],['scouting','&#9673;','Scouting'],['transfers','&#8646;','Vertr&auml;ge']];
+var TABV=TABS.map(function(t){return t[0]});
+var tabbar=document.createElement('div');tabbar.className='tabbar';tabbar.id='tabbar';
+tabbar.innerHTML=TABS.map(function(t){return '<button type="button" data-v="'+t[0]+'" onclick="go(\''+t[0]+'\')"><span class="tic">'+t[1]+'</span>'+t[2]+'</button>'}).join('')+'<button type="button" data-v="__mehr" onclick="v13sheet()"><span class="tic">&#8943;</span>Mehr</button>';
+document.body.appendChild(tabbar);
+var mescrim=document.createElement('div');mescrim.className='mescrim';mescrim.id='mescrim';document.body.appendChild(mescrim);
+var mesheet=document.createElement('div');mesheet.className='mesheet';mesheet.id='mesheet';document.body.appendChild(mesheet);
+mescrim.addEventListener('click',function(){v13sheet(true)});
+window.v13sheet=function(closeOnly){
+  var sh=document.getElementById('mesheet'),sc=document.getElementById('mescrim');
+  var open=closeOnly?false:!sh.classList.contains('open');
+  if(open){
+    var links=[].slice.call(document.querySelectorAll('#nav a[data-view]')).filter(function(a){return TABV.indexOf(a.dataset.view)<0&&a.style.display!=='none'});
+    sh.innerHTML='<div class="msh"><span>MEHR</span><button type="button" onclick="v13sheet(true)" aria-label="Schliessen">&times;</button></div>'
+     +(links.length?links.map(function(a){var ic=a.querySelector('.ic');var lbl=a.textContent.replace(ic?ic.textContent:'','').trim();return '<button type="button" onclick="v13sheet(true);go(\''+a.dataset.view+'\')">'+esc(lbl)+'</button>'}).join(''):'<p class="mut small">Keine weiteren Bereiche in dieser Rolle.</p>');
+  }
+  sh.classList.toggle('open',open);sc.classList.toggle('open',open);
+};
+function updTabs(){
+  var tb=document.getElementById('tabbar');if(!tb)return;
+  [].slice.call(tb.querySelectorAll('button')).forEach(function(b){
+    var v=b.getAttribute('data-v');
+    if(v==='__mehr'){b.classList.toggle('active',TABV.indexOf(state.view)<0);return}
+    var nav=document.querySelector('#nav a[data-view="'+v+'"]');
+    b.style.display=(nav&&nav.style.display==='none')?'none':'';
+    b.classList.toggle('active',state.view===v);
+  });
+}
+/* ---------- Analysen-View registrieren ---------- */
+var nav13=document.getElementById('nav');
+var refR=nav13?nav13.querySelector('[data-view="report"]'):null;
+if(refR){
+  var a=document.createElement('a');a.dataset.view='analyse';a.innerHTML='<span class="ic">&#9702;</span>Analysen';
+  refR.after(a);
+  a.addEventListener('click',function(){go('analyse');var sb=document.querySelector('.sidebar');if(sb)sb.classList.remove('open');var sc=document.getElementById('scrim');if(sc)sc.classList.remove('open')});
+}
+var go13=window.go;
+window.go=function(v){
+  if(v==='analyse'){state.view='analyse';state.playerId=null;render();return}
+  go13(v);
+};
+var r13=window.render;
+window.render=function(){
+  if(state.view==='analyse'){
+    state.view='org';r13();state.view='analyse';
+    document.getElementById('view').innerHTML=vAnalyse();
+    document.getElementById('viewTitle').innerHTML='Ana<em>lysen</em>';
+    document.getElementById('crumb').textContent='TYFP Management Hub \u00b7 Analysen';
+    document.querySelectorAll('#nav a').forEach(function(x){x.classList.toggle('active',x.dataset.view==='analyse')});
+    document.getElementById('topActions').innerHTML='';
+    window.scrollTo(0,0);
+  }else r13();
+  var la=document.querySelector('#nav a[data-view="analyse"]');if(la)la.style.display='';
+  updTabs();
+};
+/* ---------- Banner & Titel ---------- */
+var tb13=document.querySelector('.testbanner');
+if(tb13)tb13.innerHTML=tb13.innerHTML.replace('Demo V1.2','Demo V1.3');
+document.title='TYFP Management Hub \u00b7 Demo V1.3';
+render();
+})();
+</script>
+
+</body>
+</html>
